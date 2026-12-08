@@ -60,3 +60,16 @@ test('shows the camera error and offers a retry', async ({ page }) => {
   await expect(widget.getByText('Choose a supported lens and video mode in desktop settings')).toBeVisible();
   await expect(start).toBeEnabled();
 });
+
+test('the layout editor saves the lens for this widget', async ({ page }) => {
+  await openPanel(page);
+  await page.goto('/settings/#pages');
+  await page.locator('#canvas .wb').first().click();
+  const lens = page.locator('select').filter({ has: page.locator('option[value="desktop"]') })
+    .filter({ has: page.locator('option[value="front"]') });
+  await expect(lens).toHaveValue('desktop');
+  await lens.selectOption('front');
+  await expect.poll(() => page.evaluate(() => cfg.pages[0].widgets[0].options.facing)).toBe('front');
+  await lens.selectOption('back');
+  await expect.poll(() => page.evaluate(() => cfg.pages[0].widgets[0].options.facing)).toBe('back');
+});

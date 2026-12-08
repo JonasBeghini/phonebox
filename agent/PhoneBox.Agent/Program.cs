@@ -662,8 +662,8 @@ app.MapGet("/api/phone-webcam", (HttpRequest request, string? widget, PhoneWebca
     webcam.Request(request, widget ?? "", "status"));
 app.MapPost("/api/phone-webcam/start", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
     webcam.Request(request, widget ?? "", "start"));
-app.MapPost("/api/phone-webcam/stop", (HttpRequest request, PhoneWebcam webcam) =>
-    webcam.Request(request, "", "stop"));
+app.MapPost("/api/phone-webcam/stop", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
+    webcam.Request(request, widget ?? "", "stop"));
 app.MapPost("/api/phone-webcam/setup", async (HttpRequest request, PhoneWebcam webcam, CancellationToken ct) =>
     request.HttpContext.Connection.LocalPort != Port ? Results.StatusCode(403) : Results.Json(await webcam.Setup(ct)));
 

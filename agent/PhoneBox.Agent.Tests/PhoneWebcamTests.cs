@@ -6,6 +6,32 @@ using Xunit;
 
 public class PhoneWebcamTests
 {
+    [Theory]
+    [InlineData("front", "front")]
+    [InlineData("back", "back")]
+    [InlineData("desktop", "back")]
+    [InlineData("invalid", "back")]
+    [InlineData(null, "back")]
+    public void WidgetLensOverridesOnlyTheDesktopLens(string? widgetFacing, string expected)
+    {
+        var desktop = new PhoneWebcamConfig { Facing = "back", Width = 640, Height = 480, Fps = 15 };
+        var preset = desktop.ForWidget(widgetFacing);
+        Assert.Equal(expected, preset.Facing);
+        Assert.Equal((640, 480, 15), (preset.Width, preset.Height, preset.Fps));
+        Assert.Equal("back", desktop.Facing);
+        Assert.Contains("camera_facing=" + expected, ScrcpyVideo.Command(5, preset));
+    }
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task AdbTrackerLengthCountsLfEvenWhenWindowsWritesCrlf(string newline)
+    {
+        const string snapshot = "device {\n  serial: \"FIRST\"\n  state: DEVICE\n  connection_type: USB\n  transport_id: 1\n}\n";
+        var bytes = System.Text.Encoding.UTF8.GetBytes(snapshot.Replace("\n", newline));
+        var normalized = await PhoneWebcam.ReadDeviceSnapshot(new FragmentedStream(bytes), snapshot.Length, default);
+        Assert.Equal("1", PhoneWebcam.PhysicalTransports(normalized)["FIRST"]);
+    }
+
     [Fact]
     public void ReadsSessionDimensionsBeforeInterpretingPayloadLength()
     {

@@ -20,6 +20,10 @@ public sealed class PhoneWebcamConfig
         Facing = Facing == "front" ? "front" : "back";
         (Width, Height, Fps) = Width == 640 ? (640, 480, 15) : (1280, 720, 30);
     }
+
+    internal PhoneWebcamConfig ForWidget(string? facing) => facing is "front" or "back"
+        ? new() { Enabled = Enabled, Facing = facing, Width = Width, Height = Height, Fps = Fps }
+        : this;
 }
 
 public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMic mic, ILogger<PhoneWebcam> log) : BackgroundService
@@ -154,12 +158,16 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             else
             {
                 var cfg = config.Get();
+                var widget = PanelWidgets.Find(cfg, session.DeviceId, session.Widget, "phone-webcam");
+                if (!cfg.PhoneWebcam.Enabled || !cfg.UsesUsbDevice(session.Serial) || widget?.Bool("control") != true)
+                    throw new Unavailable("control-required");
+                var preset = cfg.PhoneWebcam.ForWidget(widget.Str("facing"));
                 var adb = AdbReverse.FindAdb(cfg.AdbPath) ?? throw new Unavailable("adb-required");
                 var transport = await UsbTransport(adb, session.Serial, token);
                 await CheckAndroid(adb, transport, token);
                 await mic.PrepareServer(adb, transport, cfg.PhoneMic, token);
-                await CheckCamera(adb, transport, cfg.PhoneWebcam, token);
-                await StreamCamera(adb, transport, cfg.PhoneWebcam, FramePresented, session.Cancel.Cancel, token);
+                await CheckCamera(adb, transport, preset, token);
+                await StreamCamera(adb, transport, preset, FramePresented, session.Cancel.Cancel, token);
             }
         }
         catch (OperationCanceledException) when (session.Cancel.IsCancellationRequested) { }
@@ -224,9 +232,7 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             await stream.ReadExactlyAsync(header, timeout.Token);
             if (!int.TryParse(Encoding.ASCII.GetString(header), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var length))
                 throw new InvalidDataException("Invalid ADB device snapshot.");
-            var body = new byte[length];
-            await stream.ReadExactlyAsync(body, timeout.Token);
-            return PhysicalTransports(Encoding.UTF8.GetString(body));
+            return PhysicalTransports(await ReadDeviceSnapshot(stream, length, timeout.Token));
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && ex is IOException or OperationCanceledException)
         {
@@ -237,6 +243,23 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             // Only this host-side tracker is ours. Keep the ADB server and phone shell sessions running.
             try { if (!client.HasExited) client.Kill(); } catch (InvalidOperationException) { }
         }
+    }
+
+    internal static async Task<string> ReadDeviceSnapshot(Stream stream, int length, CancellationToken ct)
+    {
+        // adb's Windows CLI writes stdout in text mode. The tracker length counts the server's LF bytes,
+        // before the CLI expands them into CRLF. Proto text escapes control characters inside field values.
+        var body = new byte[length];
+        var chunk = new byte[4096];
+        var written = 0;
+        while (written < length)
+        {
+            var read = await stream.ReadAsync(chunk, ct);
+            if (read == 0) throw new EndOfStreamException("Incomplete ADB device snapshot.");
+            for (var i = 0; i < read && written < length; i++)
+                if (chunk[i] != (byte)'\r') body[written++] = chunk[i];
+        }
+        return Encoding.UTF8.GetString(body);
     }
 
     private static async Task CheckAndroid(string adb, string transport, CancellationToken ct)

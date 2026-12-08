@@ -13,7 +13,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Phone webcam",
       "Use this Android phone as a webcam on Windows over USB.": "Use this Android phone as a webcam on Windows over USB.",
-      "Allow webcam control from the phone": "Allow webcam control from the phone"
+      "Allow webcam control from the phone": "Allow webcam control from the phone",
+      "Lens": "Lens",
+      "Front": "Front",
+      "Rear": "Rear",
+      "Desktop default": "Desktop default"
     }
   },
   "tr": {
@@ -29,7 +33,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Telefon web kamerası",
       "Use this Android phone as a webcam on Windows over USB.": "Bu Android telefonu USB üzerinden Windows web kamerası olarak kullanın.",
-      "Allow webcam control from the phone": "Telefondan web kamerası denetimine izin ver"
+      "Allow webcam control from the phone": "Telefondan web kamerası denetimine izin ver",
+      "Lens": "Lens",
+      "Front": "Ön",
+      "Rear": "Arka",
+      "Desktop default": "Masaüstü varsayılanı"
     },
     "panel": {
       "Phone webcam": "Telefon web kamerası",
@@ -51,7 +59,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Handy-Webcam",
       "Use this Android phone as a webcam on Windows over USB.": "Dieses Android-Handy über USB als Webcam für Windows nutzen.",
-      "Allow webcam control from the phone": "Webcam-Steuerung vom Handy erlauben"
+      "Allow webcam control from the phone": "Webcam-Steuerung vom Handy erlauben",
+      "Lens": "Objektiv",
+      "Front": "Vorderseite",
+      "Rear": "Rückseite",
+      "Desktop default": "Desktop-Standard"
     },
     "panel": {
       "Phone webcam": "Handy-Webcam",
@@ -73,7 +85,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Webcam du téléphone",
       "Use this Android phone as a webcam on Windows over USB.": "Utilisez ce téléphone Android comme webcam sous Windows via USB.",
-      "Allow webcam control from the phone": "Autoriser la commande de la webcam depuis le téléphone"
+      "Allow webcam control from the phone": "Autoriser la commande de la webcam depuis le téléphone",
+      "Lens": "Objectif",
+      "Front": "Avant",
+      "Rear": "Arrière",
+      "Desktop default": "Réglage du PC"
     },
     "panel": {
       "Phone webcam": "Webcam du téléphone",
@@ -95,7 +111,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Cámara web del teléfono",
       "Use this Android phone as a webcam on Windows over USB.": "Usa este teléfono Android como cámara web de Windows por USB.",
-      "Allow webcam control from the phone": "Permitir el control de la cámara web desde el teléfono"
+      "Allow webcam control from the phone": "Permitir el control de la cámara web desde el teléfono",
+      "Lens": "Lente",
+      "Front": "Frontal",
+      "Rear": "Trasera",
+      "Desktop default": "Ajuste del PC"
     },
     "panel": {
       "Phone webcam": "Cámara web del teléfono",
@@ -117,7 +137,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Webcam del telefono",
       "Use this Android phone as a webcam on Windows over USB.": "Usa questo telefono Android come webcam su Windows via USB.",
-      "Allow webcam control from the phone": "Consenti il controllo della webcam dal telefono"
+      "Allow webcam control from the phone": "Consenti il controllo della webcam dal telefono",
+      "Lens": "Obiettivo",
+      "Front": "Anteriore",
+      "Rear": "Posteriore",
+      "Desktop default": "Impostazione del PC"
     },
     "panel": {
       "Phone webcam": "Webcam del telefono",
@@ -139,7 +163,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Webcam do telemóvel",
       "Use this Android phone as a webcam on Windows over USB.": "Utilize este telemóvel Android como webcam no Windows por USB.",
-      "Allow webcam control from the phone": "Permitir o controlo da webcam a partir do telemóvel"
+      "Allow webcam control from the phone": "Permitir o controlo da webcam a partir do telemóvel",
+      "Lens": "Objetiva",
+      "Front": "Frontal",
+      "Rear": "Traseira",
+      "Desktop default": "Predefinição do computador"
     },
     "panel": {
       "Phone webcam": "Webcam do telemóvel",
@@ -161,7 +189,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Webcam do telefone",
       "Use this Android phone as a webcam on Windows over USB.": "Use este telefone Android como webcam no Windows por USB.",
-      "Allow webcam control from the phone": "Permitir o controle da webcam pelo telefone"
+      "Allow webcam control from the phone": "Permitir o controle da webcam pelo telefone",
+      "Lens": "Lente",
+      "Front": "Frontal",
+      "Rear": "Traseira",
+      "Desktop default": "Padrão do computador"
     },
     "panel": {
       "Phone webcam": "Webcam do telefone",
@@ -183,7 +215,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Telefoonwebcam",
       "Use this Android phone as a webcam on Windows over USB.": "Gebruik deze Android-telefoon als webcam voor Windows via USB.",
-      "Allow webcam control from the phone": "Webcambediening vanaf de telefoon toestaan"
+      "Allow webcam control from the phone": "Webcambediening vanaf de telefoon toestaan",
+      "Lens": "Lens",
+      "Front": "Voor",
+      "Rear": "Achter",
+      "Desktop default": "Computerstandaard"
     },
     "panel": {
       "Phone webcam": "Telefoonwebcam",
@@ -205,7 +241,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Kamera telefonu",
       "Use this Android phone as a webcam on Windows over USB.": "Użyj tego telefonu z Androidem jako kamery w Windows przez USB.",
-      "Allow webcam control from the phone": "Zezwól na sterowanie kamerą z telefonu"
+      "Allow webcam control from the phone": "Zezwól na sterowanie kamerą z telefonu",
+      "Lens": "Obiektyw",
+      "Front": "Przedni",
+      "Rear": "Tylny",
+      "Desktop default": "Domyślna komputera"
     },
     "panel": {
       "Phone webcam": "Kamera telefonu",
@@ -227,7 +267,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Камера телефона",
       "Use this Android phone as a webcam on Windows over USB.": "Используйте этот Android-телефон как веб-камеру Windows по USB.",
-      "Allow webcam control from the phone": "Разрешить управление камерой с телефона"
+      "Allow webcam control from the phone": "Разрешить управление камерой с телефона",
+      "Lens": "Объектив",
+      "Front": "Передний",
+      "Rear": "Задний",
+      "Desktop default": "Как на компьютере"
     },
     "panel": {
       "Phone webcam": "Камера телефона",
@@ -249,7 +293,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Κάμερα τηλεφώνου",
       "Use this Android phone as a webcam on Windows over USB.": "Χρησιμοποιήστε αυτό το τηλέφωνο Android ως κάμερα στα Windows μέσω USB.",
-      "Allow webcam control from the phone": "Να επιτρέπεται ο έλεγχος της κάμερας από το τηλέφωνο"
+      "Allow webcam control from the phone": "Να επιτρέπεται ο έλεγχος της κάμερας από το τηλέφωνο",
+      "Lens": "Φακός",
+      "Front": "Μπροστά",
+      "Rear": "Πίσω",
+      "Desktop default": "Προεπιλογή υπολογιστή"
     },
     "panel": {
       "Phone webcam": "Κάμερα τηλεφώνου",
@@ -271,7 +319,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Webcam điện thoại",
       "Use this Android phone as a webcam on Windows over USB.": "Dùng điện thoại Android này làm webcam trên Windows qua USB.",
-      "Allow webcam control from the phone": "Cho phép điều khiển webcam từ điện thoại"
+      "Allow webcam control from the phone": "Cho phép điều khiển webcam từ điện thoại",
+      "Lens": "Ống kính",
+      "Front": "Trước",
+      "Rear": "Sau",
+      "Desktop default": "Mặc định của máy tính"
     },
     "panel": {
       "Phone webcam": "Webcam điện thoại",
@@ -293,7 +345,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Camera web a telefonului",
       "Use this Android phone as a webcam on Windows over USB.": "Folosește acest telefon Android drept cameră web în Windows prin USB.",
-      "Allow webcam control from the phone": "Permite controlul camerei de pe telefon"
+      "Allow webcam control from the phone": "Permite controlul camerei de pe telefon",
+      "Lens": "Obiectiv",
+      "Front": "Față",
+      "Rear": "Spate",
+      "Desktop default": "Implicită pe calculator"
     },
     "panel": {
       "Phone webcam": "Camera web a telefonului",
@@ -315,7 +371,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "手机摄像头",
       "Use this Android phone as a webcam on Windows over USB.": "通过 USB 将此 Android 手机用作 Windows 摄像头。",
-      "Allow webcam control from the phone": "允许从手机控制摄像头"
+      "Allow webcam control from the phone": "允许从手机控制摄像头",
+      "Lens": "镜头",
+      "Front": "前置",
+      "Rear": "后置",
+      "Desktop default": "电脑默认"
     },
     "panel": {
       "Phone webcam": "手机摄像头",
@@ -337,7 +397,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "スマートフォンのウェブカメラ",
       "Use this Android phone as a webcam on Windows over USB.": "この Android スマートフォンを USB 経由で Windows のウェブカメラとして使います。",
-      "Allow webcam control from the phone": "スマートフォンからウェブカメラの操作を許可する"
+      "Allow webcam control from the phone": "スマートフォンからウェブカメラの操作を許可する",
+      "Lens": "レンズ",
+      "Front": "前面",
+      "Rear": "背面",
+      "Desktop default": "PC の既定値"
     },
     "panel": {
       "Phone webcam": "スマートフォンのウェブカメラ",
@@ -359,7 +423,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "휴대폰 웹캠",
       "Use this Android phone as a webcam on Windows over USB.": "이 Android 휴대폰을 USB로 연결하여 Windows 웹캠으로 사용합니다.",
-      "Allow webcam control from the phone": "휴대폰에서 웹캠 제어 허용"
+      "Allow webcam control from the phone": "휴대폰에서 웹캠 제어 허용",
+      "Lens": "렌즈",
+      "Front": "전면",
+      "Rear": "후면",
+      "Desktop default": "컴퓨터 기본값"
     },
     "panel": {
       "Phone webcam": "휴대폰 웹캠",
@@ -381,7 +449,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Kamera web ponsel",
       "Use this Android phone as a webcam on Windows over USB.": "Gunakan ponsel Android ini sebagai kamera web Windows melalui USB.",
-      "Allow webcam control from the phone": "Izinkan kontrol kamera web dari ponsel"
+      "Allow webcam control from the phone": "Izinkan kontrol kamera web dari ponsel",
+      "Lens": "Lensa",
+      "Front": "Depan",
+      "Rear": "Belakang",
+      "Desktop default": "Bawaan komputer"
     },
     "panel": {
       "Phone webcam": "Kamera web ponsel",
@@ -403,7 +475,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "เว็บแคมจากโทรศัพท์",
       "Use this Android phone as a webcam on Windows over USB.": "ใช้โทรศัพท์ Android นี้เป็นเว็บแคมของ Windows ผ่าน USB",
-      "Allow webcam control from the phone": "อนุญาตให้ควบคุมเว็บแคมจากโทรศัพท์"
+      "Allow webcam control from the phone": "อนุญาตให้ควบคุมเว็บแคมจากโทรศัพท์",
+      "Lens": "เลนส์",
+      "Front": "ด้านหน้า",
+      "Rear": "ด้านหลัง",
+      "Desktop default": "ค่าเริ่มต้นของคอมพิวเตอร์"
     },
     "panel": {
       "Phone webcam": "เว็บแคมจากโทรศัพท์",
@@ -425,7 +501,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Камера телефона",
       "Use this Android phone as a webcam on Windows over USB.": "Використовуйте цей телефон Android як вебкамеру Windows через USB.",
-      "Allow webcam control from the phone": "Дозволити керування камерою з телефона"
+      "Allow webcam control from the phone": "Дозволити керування камерою з телефона",
+      "Lens": "Об’єктив",
+      "Front": "Передній",
+      "Rear": "Задній",
+      "Desktop default": "Як на комп’ютері"
     },
     "panel": {
       "Phone webcam": "Камера телефона",
@@ -447,7 +527,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "फ़ोन वेबकैम",
       "Use this Android phone as a webcam on Windows over USB.": "इस Android फ़ोन को USB से Windows का वेबकैम बनाएं।",
-      "Allow webcam control from the phone": "फ़ोन से वेबकैम नियंत्रित करने दें"
+      "Allow webcam control from the phone": "फ़ोन से वेबकैम नियंत्रित करने दें",
+      "Lens": "लेंस",
+      "Front": "सामने का",
+      "Rear": "पिछला",
+      "Desktop default": "कंप्यूटर की डिफ़ॉल्ट सेटिंग"
     },
     "panel": {
       "Phone webcam": "फ़ोन वेबकैम",
@@ -469,7 +553,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "Webkamera telefonu",
       "Use this Android phone as a webcam on Windows over USB.": "Použijte tento telefon s Androidem jako webkameru ve Windows přes USB.",
-      "Allow webcam control from the phone": "Povolit ovládání webkamery z telefonu"
+      "Allow webcam control from the phone": "Povolit ovládání webkamery z telefonu",
+      "Lens": "Objektiv",
+      "Front": "Přední",
+      "Rear": "Zadní",
+      "Desktop default": "Výchozí nastavení počítače"
     },
     "panel": {
       "Phone webcam": "Webkamera telefonu",
@@ -491,7 +579,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "كاميرا ويب الهاتف",
       "Use this Android phone as a webcam on Windows over USB.": "استخدم هاتف Android هذا كاميرا ويب في Windows عبر USB.",
-      "Allow webcam control from the phone": "السماح بالتحكم في كاميرا الويب من الهاتف"
+      "Allow webcam control from the phone": "السماح بالتحكم في كاميرا الويب من الهاتف",
+      "Lens": "العدسة",
+      "Front": "الأمامية",
+      "Rear": "الخلفية",
+      "Desktop default": "الإعداد الافتراضي للكمبيوتر"
     },
     "panel": {
       "Phone webcam": "كاميرا ويب الهاتف",
@@ -513,7 +605,11 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     "catalog": {
       "Phone webcam": "手機網路攝影機",
       "Use this Android phone as a webcam on Windows over USB.": "透過 USB 將這部 Android 手機當作 Windows 的網路攝影機。",
-      "Allow webcam control from the phone": "允許從手機控制攝影機"
+      "Allow webcam control from the phone": "允許從手機控制攝影機",
+      "Lens": "鏡頭",
+      "Front": "前置",
+      "Rear": "後置",
+      "Desktop default": "電腦預設"
     },
     "panel": {
       "Phone webcam": "手機網路攝影機",
