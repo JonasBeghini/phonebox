@@ -10,6 +10,7 @@ namespace PhoneBox.Agent;
 public sealed class PhoneWebcamConfig
 {
     public bool Enabled { get; set; }
+    public bool AllowWifi { get; set; }
     public string Facing { get; set; } = "back";
     public int Width { get; set; } = 1280;
     public int Height { get; set; } = 720;
@@ -22,7 +23,7 @@ public sealed class PhoneWebcamConfig
     }
 
     internal PhoneWebcamConfig ForWidget(string? facing) => facing is "front" or "back"
-        ? new() { Enabled = Enabled, Facing = facing, Width = Width, Height = Height, Fps = Fps }
+        ? new() { Enabled = Enabled, AllowWifi = AllowWifi, Facing = facing, Width = Width, Height = Height, Fps = Fps }
         : this;
 }
 
@@ -47,18 +48,26 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
         public bool Streaming { get; set; }
     }
 
-    public sealed record Status(string State, bool CanStart, bool CanStop, string? Reason = null);
+    public sealed record Status(string State, bool CanStart, bool CanStop, string? Reason = null, string? Transport = null);
     private sealed class Unavailable(string reason) : IOException(reason);
 
-    internal static string? CableSerial(IEnumerable<string> serials)
+    internal static string? PanelSerial(AgentConfig cfg, IEnumerable<string> serials)
     {
-        var keys = serials.Take(2).ToArray();
-        return keys is [var serial] && !AgentConfig.IsNetworkSerial(serial) ? serial : null;
+        var keys = serials.Where(cfg.UsesUsbDevice).Take(2).ToArray();
+        return keys is [var serial] && (!AgentConfig.IsNetworkSerial(serial) || cfg.PhoneWebcam.AllowWifi)
+            ? serial : null;
     }
 
-    private static bool Allowed(AgentConfig cfg, string serial, string device, string widget) =>
+    private string? AuthenticatedSerial(AgentConfig cfg, string authorization) =>
+        PanelSerial(cfg, usb.SerialsOf(authorization).Where(serial => usb.MatchesPhone(serial, authorization)));
+
+    private static bool CaptureAllowed(AgentConfig cfg, string serial) =>
         cfg.PhoneWebcam.Enabled && cfg.UsesUsbDevice(serial)
-        && PanelWidgets.Find(cfg, device, widget, "phone-webcam")?.Bool("control") == true;
+        && (!AgentConfig.IsNetworkSerial(serial) || cfg.PhoneWebcam.AllowWifi);
+
+    private static bool Allowed(AgentConfig cfg, Session session) =>
+        CaptureAllowed(cfg, session.Serial)
+        && PanelWidgets.Find(cfg, session.DeviceId, session.Widget, "phone-webcam")?.Bool("control") == true;
 
     private Status Snapshot(string? serial, string device, string widget)
     {
@@ -70,20 +79,24 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
                 : active.Cancel.IsCancellationRequested ? new("stopping", false, false)
                 : new(active.Streaming ? "streaming" : "starting", false, true);
         if (!cfg.PhoneWebcam.Enabled) return new("disabled", false, false, "disabled");
-        if (!Allowed(cfg, serial, device, widget)) return new("unavailable", false, false, "control-required");
+        if (!CaptureAllowed(cfg, serial) || PanelWidgets.Find(cfg, device, widget, "phone-webcam")?.Bool("control") != true)
+            return new("unavailable", false, false, "control-required");
         return _failure is { } failure && failure.Serial == serial
-            ? new("error", true, false, failure.Reason) : new("ready", true, false);
+            ? new("error", true, false, failure.Reason)
+            : new("ready", true, false, Transport: AgentConfig.IsNetworkSerial(serial) ? "wifi" : "usb");
     }
 
     internal async Task<IResult> Request(HttpRequest request, string widget, string action)
     {
         request.HttpContext.Response.Headers.CacheControl = "no-store";
+        var cfg = config.Get();
         var authorization = request.Headers.Authorization.ToString();
         var serial = request.HttpContext.Connection.LocalPort == usb.Port
-            ? CableSerial(usb.SerialsOf(authorization)) : null;
+            ? AuthenticatedSerial(cfg, authorization) : null;
         var device = request.Headers["X-PhoneBox-Device"].ToString();
         if (serial is null)
-            return Results.Json(new Status("unavailable", false, false, "usb-required"), statusCode: 403);
+            return Results.Json(new Status("unavailable", false, false,
+                cfg.PhoneWebcam.AllowWifi ? "adb-link-required" : "usb-required"), statusCode: 403);
         Task? stop = null;
         lock (_gate)
         {
@@ -135,9 +148,12 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
             while (await timer.WaitForNextTickAsync(stoppingToken))
                 lock (_gate)
-                    if (_active is { } s && (!Allowed(config.Get(), s.Serial, s.DeviceId, s.Widget)
-                        || CableSerial(usb.SerialsOf(s.Authorization)) != s.Serial))
-                        _ = CancelActive();
+                    if (_active is { } s)
+                    {
+                        var cfg = config.Get();
+                        if (!Allowed(cfg, s) || AuthenticatedSerial(cfg, s.Authorization) != s.Serial)
+                            _ = CancelActive();
+                    }
         }
         finally { await StopCapture(); }
     }
@@ -159,11 +175,12 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             {
                 var cfg = config.Get();
                 var widget = PanelWidgets.Find(cfg, session.DeviceId, session.Widget, "phone-webcam");
-                if (!cfg.PhoneWebcam.Enabled || !cfg.UsesUsbDevice(session.Serial) || widget?.Bool("control") != true)
+                if (!CaptureAllowed(cfg, session.Serial) || widget?.Bool("control") != true)
                     throw new Unavailable("control-required");
                 var preset = cfg.PhoneWebcam.ForWidget(widget.Str("facing"));
                 var adb = AdbReverse.FindAdb(cfg.AdbPath) ?? throw new Unavailable("adb-required");
-                var transport = await UsbTransport(adb, session.Serial, token);
+                var transport = (await ReadAdbTransports(adb, cfg, token)).GetValueOrDefault(session.Serial)
+                    ?? throw new Unavailable(cfg.PhoneWebcam.AllowWifi ? "adb-link-required" : "usb-required");
                 await CheckAndroid(adb, transport, token);
                 await mic.PrepareServer(adb, transport, cfg.PhoneMic, token);
                 await CheckCamera(adb, transport, preset, token);
@@ -187,7 +204,7 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
         }
     }
 
-    internal static Dictionary<string, string> PhysicalTransports(string devices)
+    internal static Dictionary<string, string> CameraTransports(string devices, AgentConfig cfg)
     {
         var found = new Dictionary<string, string>();
         var seen = new HashSet<string>();
@@ -198,7 +215,10 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
                 && line.EndsWith('"'))?[9..^1];
             if (string.IsNullOrWhiteSpace(serial)) continue;
             if (!seen.Add(serial)) { found.Remove(serial); continue; }
-            if (AgentConfig.IsNetworkSerial(serial) || !fields.Contains("connection_type: USB") || !fields.Contains("state: DEVICE"))
+            var network = AgentConfig.IsNetworkSerial(serial);
+            if (!cfg.UsesUsbDevice(serial) || (network && !cfg.PhoneWebcam.AllowWifi)
+                || !fields.Contains(network ? "connection_type: SOCKET" : "connection_type: USB")
+                || !fields.Contains("state: DEVICE"))
                 continue;
             var id = fields.FirstOrDefault(line => line.StartsWith("transport_id: ", StringComparison.Ordinal))?[14..];
             if (ulong.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
@@ -207,10 +227,7 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
         return found;
     }
 
-    private static async Task<string> UsbTransport(string adb, string serial, CancellationToken ct) =>
-        (await ReadUsbTransports(adb, ct)).GetValueOrDefault(serial) ?? throw new Unavailable("usb-required");
-
-    private static async Task<Dictionary<string, string>> ReadUsbTransports(string adb, CancellationToken ct)
+    private static async Task<Dictionary<string, string>> ReadAdbTransports(string adb, AgentConfig cfg, CancellationToken ct)
     {
         // The Windows native ADB backend omits the USB bus path in "devices -l". The transport snapshot
         // reports the connection type explicitly, even with several wired and wireless phones attached.
@@ -232,7 +249,7 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             await stream.ReadExactlyAsync(header, timeout.Token);
             if (!int.TryParse(Encoding.ASCII.GetString(header), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var length))
                 throw new InvalidDataException("Invalid ADB device snapshot.");
-            return PhysicalTransports(await ReadDeviceSnapshot(stream, length, timeout.Token));
+            return CameraTransports(await ReadDeviceSnapshot(stream, length, timeout.Token), cfg);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && ex is IOException or OperationCanceledException)
         {
@@ -282,9 +299,9 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             CheckDecoder();
             var cfg = config.Get();
             var adb = AdbReverse.FindAdb(cfg.AdbPath) ?? throw new Unavailable("adb-required");
-            var devices = await ReadUsbTransports(adb, ct);
-            var candidates = devices.Where(entry => cfg.UsesUsbDevice(entry.Key)).Select(entry => entry.Value).ToArray();
-            if (candidates is not [var transport]) throw new Unavailable("usb-required");
+            var devices = await ReadAdbTransports(adb, cfg, ct);
+            if (devices.Values.ToArray() is not [var transport])
+                throw new Unavailable(cfg.PhoneWebcam.AllowWifi ? "adb-link-required" : "usb-required");
             using var http = new HttpClient();
             await CheckAndroid(adb, transport, ct);
             return await PhoneDeviceSetup.SetupWebcamAsync(config,
@@ -301,6 +318,7 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
             {
                 "adb-required" => "Configure ADB in desktop settings.",
                 "usb-required" => "Connect one authorized Android phone by USB or select the phone to use.",
+                "adb-link-required" => "Connect and select one authorized Android phone using USB or Wi-Fi ADB.",
                 "android-too-old" => "Phone webcam requires Android 12 or later.",
                 "camera-mode-unavailable" => "Choose another lens or video mode for this phone.",
                 _ => "Could not check the Windows H.264 decoder or USB connection.",

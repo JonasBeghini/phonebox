@@ -1,5 +1,9 @@
 # Widget Webcam do telefone
 
+## Extensão Wi-Fi
+
+Com **Allow webcam over Wi-Fi ADB** habilitado, o agente aceita também o transporte de rede do ADB selecionado em **Phone to use**. O APK usa o mesmo túnel reverso com TLS e autenticação por chave do aparelho. O agente valida o tipo de transporte informado pelo ADB, mantém a seleção vinculada ao aparelho autenticado e cancela a sessão quando o vínculo ou a autorização é revogado. O fluxo H.264, a janela do PhoneBox e a saída OBS continuam compartilhados com o USB. O usuário inicia a captura novamente após uma desconexão. [Configuração do Wi-Fi](../docs/SETUP.md#use-the-webcam-over-wi-fi)
+
 Especificação para implementação sobre `395b0ed9`. O resultado esperado é ver a imagem ao vivo do telefone em uma chamada no Windows. O usuário habilita o recurso no computador, toca em **Iniciar webcam** no telefone e seleciona **OBS Virtual Camera** no aplicativo da chamada. **Parar** libera a câmera física mesmo se o OBS tiver travado.
 
 ## Ponto de partida para continuar neste chat

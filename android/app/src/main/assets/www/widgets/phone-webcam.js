@@ -4,10 +4,12 @@ import { W } from '../registry.js';
 const statusText = {
   disabled: 'Enable Phone webcam in desktop settings',
   ready: 'Ready to use over USB',
+  'ready-wifi': 'Ready to use over Wi-Fi ADB',
   starting: 'Connecting to the phone camera…',
   streaming: 'Phone camera active',
   stopping: 'Stopping the phone camera…',
   'usb-required': 'Connect this phone with a USB data cable',
+  'adb-link-required': 'Connect this phone over USB or Wi-Fi ADB',
   'control-required': 'Allow webcam control in the layout editor',
   'unsupported-platform': 'Phone webcam requires the Windows agent',
   'android-too-old': 'Phone webcam requires Android 12 or later',
@@ -36,7 +38,8 @@ W['phone-webcam'] = {
     let alive = true;
 
     function render() {
-      status.textContent = tp(statusText[state.reason || state.state] || 'Phone webcam is unavailable');
+      const label = state.state === 'ready' && state.transport === 'wifi' ? 'ready-wifi' : state.state;
+      status.textContent = tp(statusText[state.reason || label] || 'Phone webcam is unavailable');
       button.textContent = tp(state.canStop ? 'Stop webcam' : 'Start webcam');
       button.disabled = Boolean(busy) || !(state.canStop || (state.canStart && o.control === true));
     }

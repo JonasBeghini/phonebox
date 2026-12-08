@@ -73,3 +73,24 @@ test('the layout editor saves the lens for this widget', async ({ page }) => {
   await lens.selectOption('back');
   await expect.poll(() => page.evaluate(() => cfg.pages[0].widgets[0].options.facing)).toBe('back');
 });
+
+test('the widget can start when the agent reports Wi-Fi ADB', async ({ page }) => {
+  const widget = await openPanel(page);
+  const start = widget.getByRole('button', { name: 'Start webcam' });
+  await expect(start).toBeEnabled();
+  await page.evaluate(() => {
+    const demo = window.fetch;
+    let started = false;
+    window.fetch = (url, init) => {
+      const route = String(url).split('?')[0];
+      if (!route.startsWith('/agent/api/phone-webcam')) return demo(url, init);
+      if (route.endsWith('/start')) started = true;
+      return Promise.resolve(Response.json({
+        state: started ? 'streaming' : 'ready', canStart: !started, canStop: started, transport: 'wifi',
+      }));
+    };
+  });
+  await expect(widget.getByText('Ready to use over Wi-Fi ADB')).toBeVisible();
+  await start.click();
+  await expect(widget.getByText('Phone camera active')).toBeVisible();
+});

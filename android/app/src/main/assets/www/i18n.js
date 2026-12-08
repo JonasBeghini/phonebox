@@ -14133,10 +14133,12 @@
     'pt-BR': {
       'Enable Phone webcam in desktop settings': 'Ative a webcam nas configurações do computador',
       'Ready to use over USB': 'Pronta para usar por USB',
+      'Ready to use over Wi-Fi ADB': 'Pronta para usar por Wi-Fi ADB',
       'Connecting to the phone camera…': 'Conectando à câmera do telefone…',
       'Phone camera active': 'Câmera do telefone ativa',
       'Stopping the phone camera…': 'Parando a câmera do telefone…',
       'Connect this phone with a USB data cable': 'Conecte este telefone com um cabo USB de dados',
+      'Connect this phone over USB or Wi-Fi ADB': 'Conecte este telefone por USB ou Wi-Fi ADB',
       'Allow webcam control in the layout editor': 'Permita o controle da webcam no editor de layout',
       'Phone webcam requires the Windows agent': 'A webcam precisa do agente Windows',
       'Phone webcam requires Android 12 or later': 'A webcam precisa do Android 12 ou superior',

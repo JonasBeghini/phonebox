@@ -914,6 +914,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
       <div class="card" data-status="phoneWebcam.enabled" data-area="device" id="phoneWebcamCard">
         <h3 data-i18n="s.phoneWebcam.title">Phone webcam</h3>
         <div class="row"><label class="switch"><input type="checkbox" data-bind="phoneWebcam.enabled" aria-labelledby="phoneWebcamEnabledLabel"><span></span></label> <span id="phoneWebcamEnabledLabel" data-i18n="s.phoneWebcam.enable">Allow the connected phone to start its webcam</span></div>
+        <div class="row"><label class="switch"><input type="checkbox" data-bind="phoneWebcam.allowWifi" aria-labelledby="phoneWebcamWifiLabel"><span></span></label> <span id="phoneWebcamWifiLabel" data-i18n="s.phoneWebcam.allowWifi">Allow webcam over Wi-Fi ADB</span></div>
         <div class="row"><label><span data-i18n="s.phoneWebcam.lens">Lens</span> <select data-bind="phoneWebcam.facing"><option value="back" data-i18n="s.phoneWebcam.back">Rear</option><option value="front" data-i18n="s.phoneWebcam.front">Front</option></select></label>
         <label><span data-i18n="s.phoneWebcam.mode">Video mode</span> <select data-bind="phoneWebcam.width" data-type="int"><option value="1280">1280 × 720 · 30 fps</option><option value="640">640 × 480 · 15 fps</option></select></label></div>
         <div class="row"><button class="btn sm" id="phoneWebcamSetup" data-setup="/api/phone-webcam/setup" data-i18n="s.phoneMic.setup">Set up</button><span class="hint" id="phoneWebcamSetupState" aria-live="polite"></span></div>
@@ -5898,6 +5899,7 @@ async function loadInfo() {
 // hand-trimmed paste in Apply JSON — gets the same defaults a fresh load does before anything renders.
 function fillDefaults() {
   cfg.phoneWebcam ??= { enabled: false, facing: 'back', width: 1280, height: 720, fps: 30 };
+  cfg.phoneWebcam.allowWifi ??= false;
   cfg.libreHardwareMonitorPort ??= 8085;
   cfg.nvidiaSmi ??= true;
   cfg.batteries ??= { corsair: false };

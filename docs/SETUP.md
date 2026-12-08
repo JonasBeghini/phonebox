@@ -402,6 +402,12 @@ Add **Phone webcam** in the layout editor and enable **Allow webcam control from
 
 Tap **Stop webcam** or close the window to release the phone's camera. Disconnecting the cable ends the session. After reconnecting, tap Start again. If a lens or mode is unavailable, choose a supported combination in Settings and retry.
 
+### Use the webcam over Wi-Fi
+
+Connect the phone and the computer to the same network. Pair the phone using [Wi-Fi ADB](#updating-the-app-over-wi-fi-adb-android-11-or-later), then select its wireless entry under **Settings › Phone connection › Phone to use**. Enable **Allow webcam over Wi-Fi ADB** in **Settings › General › Phone webcam** and save. Press **Set up** if the webcam still needs preparation. The widget shows **Ready to use over Wi-Fi ADB** when it can start using the selected wireless connection. Start the webcam from the phone and select **OBS Virtual Camera** in the meeting app as with USB.
+
+If the connection drops or the Android wireless debugging port changes, reconnect to the new address, select it in **Phone to use**, and tap **Start webcam** again. To switch back to USB, stop the capture and select the USB entry.
+
 ## FAQ & troubleshooting
 
 <details><summary><b>The panel says "PC not connected".</b></summary>

@@ -8,7 +8,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Rear",
       "s.phoneWebcam.front": "Front",
       "s.phoneWebcam.mode": "Video mode",
-      "s.phoneWebcam.hint": "Connect an Android 12 or newer phone over USB. Add Phone webcam to its panel and allow control. In OBS, capture the PhoneBox Webcam window and select that source for OBS Virtual Camera."
+      "s.phoneWebcam.hint": "Connect an Android 12 or newer phone over USB. Add Phone webcam to its panel and allow control. In OBS, capture the PhoneBox Webcam window and select that source for OBS Virtual Camera.",
+      "s.phoneWebcam.allowWifi": "Allow webcam over Wi-Fi ADB"
     },
     "catalog": {
       "Phone webcam": "Phone webcam",
@@ -28,7 +29,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Arka",
       "s.phoneWebcam.front": "Ön",
       "s.phoneWebcam.mode": "Video modu",
-      "s.phoneWebcam.hint": "Android 12 veya üstü bir telefonu USB ile bağlayın. Panele Telefon web kamerasını ekleyin ve denetime izin verin. OBS’de PhoneBox Webcam penceresini yakalayıp sanal kamera kaynağı olarak seçin."
+      "s.phoneWebcam.hint": "Android 12 veya üstü bir telefonu USB ile bağlayın. Panele Telefon web kamerasını ekleyin ve denetime izin verin. OBS’de PhoneBox Webcam penceresini yakalayıp sanal kamera kaynağı olarak seçin.",
+      "s.phoneWebcam.allowWifi": "Wi-Fi ADB üzerinden web kamerasına izin ver"
     },
     "catalog": {
       "Phone webcam": "Telefon web kamerası",
@@ -54,7 +56,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Rückseite",
       "s.phoneWebcam.front": "Vorderseite",
       "s.phoneWebcam.mode": "Videomodus",
-      "s.phoneWebcam.hint": "Verbinde ein Handy mit Android 12 oder neuer per USB. Füge die Handy-Webcam zum Panel hinzu und erlaube die Steuerung. Erfasse in OBS das Fenster PhoneBox Webcam und wähle es als Quelle für die virtuelle Kamera."
+      "s.phoneWebcam.hint": "Verbinde ein Handy mit Android 12 oder neuer per USB. Füge die Handy-Webcam zum Panel hinzu und erlaube die Steuerung. Erfasse in OBS das Fenster PhoneBox Webcam und wähle es als Quelle für die virtuelle Kamera.",
+      "s.phoneWebcam.allowWifi": "Webcam über WLAN-ADB erlauben"
     },
     "catalog": {
       "Phone webcam": "Handy-Webcam",
@@ -80,7 +83,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Arrière",
       "s.phoneWebcam.front": "Avant",
       "s.phoneWebcam.mode": "Mode vidéo",
-      "s.phoneWebcam.hint": "Connectez un téléphone sous Android 12 ou version ultérieure par USB. Ajoutez sa webcam au panneau et autorisez la commande. Dans OBS, capturez la fenêtre PhoneBox Webcam et sélectionnez-la comme source de la caméra virtuelle."
+      "s.phoneWebcam.hint": "Connectez un téléphone sous Android 12 ou version ultérieure par USB. Ajoutez sa webcam au panneau et autorisez la commande. Dans OBS, capturez la fenêtre PhoneBox Webcam et sélectionnez-la comme source de la caméra virtuelle.",
+      "s.phoneWebcam.allowWifi": "Autoriser la webcam via ADB Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Webcam du téléphone",
@@ -106,7 +110,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Trasera",
       "s.phoneWebcam.front": "Frontal",
       "s.phoneWebcam.mode": "Modo de vídeo",
-      "s.phoneWebcam.hint": "Conecta por USB un teléfono con Android 12 o posterior. Añade su cámara web al panel y permite el control. En OBS, captura la ventana PhoneBox Webcam y elígela como fuente de la cámara virtual."
+      "s.phoneWebcam.hint": "Conecta por USB un teléfono con Android 12 o posterior. Añade su cámara web al panel y permite el control. En OBS, captura la ventana PhoneBox Webcam y elígela como fuente de la cámara virtual.",
+      "s.phoneWebcam.allowWifi": "Permitir la cámara web por ADB Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Cámara web del teléfono",
@@ -132,7 +137,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Posteriore",
       "s.phoneWebcam.front": "Anteriore",
       "s.phoneWebcam.mode": "Modalità video",
-      "s.phoneWebcam.hint": "Collega via USB un telefono con Android 12 o successivo. Aggiungi la webcam al pannello e abilita il controllo. In OBS, cattura la finestra PhoneBox Webcam e selezionala come sorgente della fotocamera virtuale."
+      "s.phoneWebcam.hint": "Collega via USB un telefono con Android 12 o successivo. Aggiungi la webcam al pannello e abilita il controllo. In OBS, cattura la finestra PhoneBox Webcam e selezionala come sorgente della fotocamera virtuale.",
+      "s.phoneWebcam.allowWifi": "Consenti la webcam tramite ADB Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Webcam del telefono",
@@ -158,7 +164,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Traseira",
       "s.phoneWebcam.front": "Frontal",
       "s.phoneWebcam.mode": "Modo de vídeo",
-      "s.phoneWebcam.hint": "Ligue por USB um telemóvel com Android 12 ou posterior. Adicione a webcam ao painel e permita o controlo. No OBS, capture a janela PhoneBox Webcam e selecione-a como fonte da câmara virtual."
+      "s.phoneWebcam.hint": "Ligue por USB um telemóvel com Android 12 ou posterior. Adicione a webcam ao painel e permita o controlo. No OBS, capture a janela PhoneBox Webcam e selecione-a como fonte da câmara virtual.",
+      "s.phoneWebcam.allowWifi": "Permitir webcam por ADB Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Webcam do telemóvel",
@@ -184,7 +191,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Traseira",
       "s.phoneWebcam.front": "Frontal",
       "s.phoneWebcam.mode": "Modo de vídeo",
-      "s.phoneWebcam.hint": "Conecte por USB um telefone com Android 12 ou superior. Adicione a webcam ao painel e permita o controle. No OBS, capture a janela PhoneBox Webcam e selecione essa fonte para a câmera virtual."
+      "s.phoneWebcam.hint": "Conecte por USB um telefone com Android 12 ou superior. Adicione a webcam ao painel e permita o controle. No OBS, capture a janela PhoneBox Webcam e selecione essa fonte para a câmera virtual.",
+      "s.phoneWebcam.allowWifi": "Permitir webcam por Wi-Fi ADB"
     },
     "catalog": {
       "Phone webcam": "Webcam do telefone",
@@ -210,7 +218,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Achter",
       "s.phoneWebcam.front": "Voor",
       "s.phoneWebcam.mode": "Videomodus",
-      "s.phoneWebcam.hint": "Sluit een telefoon met Android 12 of nieuwer aan via USB. Voeg de webcam aan het paneel toe en sta bediening toe. Leg in OBS het venster PhoneBox Webcam vast en kies dit als bron voor de virtuele camera."
+      "s.phoneWebcam.hint": "Sluit een telefoon met Android 12 of nieuwer aan via USB. Voeg de webcam aan het paneel toe en sta bediening toe. Leg in OBS het venster PhoneBox Webcam vast en kies dit als bron voor de virtuele camera.",
+      "s.phoneWebcam.allowWifi": "Webcam via wifi-ADB toestaan"
     },
     "catalog": {
       "Phone webcam": "Telefoonwebcam",
@@ -236,7 +245,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Tylny",
       "s.phoneWebcam.front": "Przedni",
       "s.phoneWebcam.mode": "Tryb wideo",
-      "s.phoneWebcam.hint": "Podłącz przez USB telefon z Androidem 12 lub nowszym. Dodaj kamerę do panelu i zezwól na sterowanie. W OBS przechwyć okno PhoneBox Webcam i wybierz je jako źródło kamery wirtualnej."
+      "s.phoneWebcam.hint": "Podłącz przez USB telefon z Androidem 12 lub nowszym. Dodaj kamerę do panelu i zezwól na sterowanie. W OBS przechwyć okno PhoneBox Webcam i wybierz je jako źródło kamery wirtualnej.",
+      "s.phoneWebcam.allowWifi": "Zezwól na kamerę przez ADB w sieci Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Kamera telefonu",
@@ -262,7 +272,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Задний",
       "s.phoneWebcam.front": "Передний",
       "s.phoneWebcam.mode": "Режим видео",
-      "s.phoneWebcam.hint": "Подключите по USB телефон с Android 12 или новее. Добавьте камеру на панель и разрешите управление. В OBS захватите окно PhoneBox Webcam и выберите его источником виртуальной камеры."
+      "s.phoneWebcam.hint": "Подключите по USB телефон с Android 12 или новее. Добавьте камеру на панель и разрешите управление. В OBS захватите окно PhoneBox Webcam и выберите его источником виртуальной камеры.",
+      "s.phoneWebcam.allowWifi": "Разрешить камеру через ADB по Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Камера телефона",
@@ -288,7 +299,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Πίσω",
       "s.phoneWebcam.front": "Μπροστά",
       "s.phoneWebcam.mode": "Λειτουργία βίντεο",
-      "s.phoneWebcam.hint": "Συνδέστε με USB ένα τηλέφωνο με Android 12 ή νεότερο. Προσθέστε την κάμερα στον πίνακα και επιτρέψτε τον έλεγχο. Στο OBS καταγράψτε το παράθυρο PhoneBox Webcam και επιλέξτε το ως πηγή της εικονικής κάμερας."
+      "s.phoneWebcam.hint": "Συνδέστε με USB ένα τηλέφωνο με Android 12 ή νεότερο. Προσθέστε την κάμερα στον πίνακα και επιτρέψτε τον έλεγχο. Στο OBS καταγράψτε το παράθυρο PhoneBox Webcam και επιλέξτε το ως πηγή της εικονικής κάμερας.",
+      "s.phoneWebcam.allowWifi": "Να επιτρέπεται η κάμερα μέσω Wi-Fi ADB"
     },
     "catalog": {
       "Phone webcam": "Κάμερα τηλεφώνου",
@@ -314,7 +326,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Sau",
       "s.phoneWebcam.front": "Trước",
       "s.phoneWebcam.mode": "Chế độ video",
-      "s.phoneWebcam.hint": "Kết nối điện thoại chạy Android 12 trở lên qua USB. Thêm webcam vào bảng điều khiển và cho phép điều khiển. Trong OBS, chọn cửa sổ PhoneBox Webcam làm nguồn cho máy ảnh ảo."
+      "s.phoneWebcam.hint": "Kết nối điện thoại chạy Android 12 trở lên qua USB. Thêm webcam vào bảng điều khiển và cho phép điều khiển. Trong OBS, chọn cửa sổ PhoneBox Webcam làm nguồn cho máy ảnh ảo.",
+      "s.phoneWebcam.allowWifi": "Cho phép dùng webcam qua ADB bằng Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Webcam điện thoại",
@@ -340,7 +353,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Spate",
       "s.phoneWebcam.front": "Față",
       "s.phoneWebcam.mode": "Mod video",
-      "s.phoneWebcam.hint": "Conectează prin USB un telefon cu Android 12 sau mai nou. Adaugă camera în panou și permite controlul. În OBS, capturează fereastra PhoneBox Webcam și alege-o ca sursă pentru camera virtuală."
+      "s.phoneWebcam.hint": "Conectează prin USB un telefon cu Android 12 sau mai nou. Adaugă camera în panou și permite controlul. În OBS, capturează fereastra PhoneBox Webcam și alege-o ca sursă pentru camera virtuală.",
+      "s.phoneWebcam.allowWifi": "Permite camera web prin ADB Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Camera web a telefonului",
@@ -366,7 +380,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "后置",
       "s.phoneWebcam.front": "前置",
       "s.phoneWebcam.mode": "视频模式",
-      "s.phoneWebcam.hint": "通过 USB 连接 Android 12 或更高版本的手机。将手机摄像头添加到面板并允许控制。在 OBS 中捕获 PhoneBox Webcam 窗口，并将其选为虚拟摄像头的来源。"
+      "s.phoneWebcam.hint": "通过 USB 连接 Android 12 或更高版本的手机。将手机摄像头添加到面板并允许控制。在 OBS 中捕获 PhoneBox Webcam 窗口，并将其选为虚拟摄像头的来源。",
+      "s.phoneWebcam.allowWifi": "允许通过无线 ADB 使用摄像头"
     },
     "catalog": {
       "Phone webcam": "手机摄像头",
@@ -392,7 +407,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "背面",
       "s.phoneWebcam.front": "前面",
       "s.phoneWebcam.mode": "映像モード",
-      "s.phoneWebcam.hint": "Android 12 以降のスマートフォンを USB で接続します。パネルにウェブカメラを追加し、操作を許可します。OBS で PhoneBox Webcam ウィンドウをキャプチャし、仮想カメラのソースに指定します。"
+      "s.phoneWebcam.hint": "Android 12 以降のスマートフォンを USB で接続します。パネルにウェブカメラを追加し、操作を許可します。OBS で PhoneBox Webcam ウィンドウをキャプチャし、仮想カメラのソースに指定します。",
+      "s.phoneWebcam.allowWifi": "Wi-Fi ADB 経由のウェブカメラを許可する"
     },
     "catalog": {
       "Phone webcam": "スマートフォンのウェブカメラ",
@@ -418,7 +434,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "후면",
       "s.phoneWebcam.front": "전면",
       "s.phoneWebcam.mode": "영상 모드",
-      "s.phoneWebcam.hint": "Android 12 이상 휴대폰을 USB로 연결하세요. 패널에 웹캠을 추가하고 제어를 허용하세요. OBS에서 PhoneBox Webcam 창을 캡처하고 가상 카메라의 소스로 선택하세요."
+      "s.phoneWebcam.hint": "Android 12 이상 휴대폰을 USB로 연결하세요. 패널에 웹캠을 추가하고 제어를 허용하세요. OBS에서 PhoneBox Webcam 창을 캡처하고 가상 카메라의 소스로 선택하세요.",
+      "s.phoneWebcam.allowWifi": "Wi-Fi ADB를 통한 웹캠 허용"
     },
     "catalog": {
       "Phone webcam": "휴대폰 웹캠",
@@ -444,7 +461,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Belakang",
       "s.phoneWebcam.front": "Depan",
       "s.phoneWebcam.mode": "Mode video",
-      "s.phoneWebcam.hint": "Sambungkan ponsel Android 12 atau lebih baru melalui USB. Tambahkan kamera ke panel dan izinkan kontrol. Di OBS, tangkap jendela PhoneBox Webcam dan pilih sebagai sumber kamera virtual."
+      "s.phoneWebcam.hint": "Sambungkan ponsel Android 12 atau lebih baru melalui USB. Tambahkan kamera ke panel dan izinkan kontrol. Di OBS, tangkap jendela PhoneBox Webcam dan pilih sebagai sumber kamera virtual.",
+      "s.phoneWebcam.allowWifi": "Izinkan kamera web melalui ADB Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Kamera web ponsel",
@@ -470,7 +488,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "ด้านหลัง",
       "s.phoneWebcam.front": "ด้านหน้า",
       "s.phoneWebcam.mode": "โหมดวิดีโอ",
-      "s.phoneWebcam.hint": "เชื่อมต่อโทรศัพท์ Android 12 ขึ้นไปผ่าน USB เพิ่มเว็บแคมในแผงควบคุมและอนุญาตให้ควบคุม ใน OBS ให้จับภาพหน้าต่าง PhoneBox Webcam แล้วเลือกเป็นแหล่งของกล้องเสมือน"
+      "s.phoneWebcam.hint": "เชื่อมต่อโทรศัพท์ Android 12 ขึ้นไปผ่าน USB เพิ่มเว็บแคมในแผงควบคุมและอนุญาตให้ควบคุม ใน OBS ให้จับภาพหน้าต่าง PhoneBox Webcam แล้วเลือกเป็นแหล่งของกล้องเสมือน",
+      "s.phoneWebcam.allowWifi": "อนุญาตเว็บแคมผ่าน ADB แบบ Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "เว็บแคมจากโทรศัพท์",
@@ -496,7 +515,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Задній",
       "s.phoneWebcam.front": "Передній",
       "s.phoneWebcam.mode": "Режим відео",
-      "s.phoneWebcam.hint": "Підключіть через USB телефон з Android 12 або новішим. Додайте камеру на панель і дозвольте керування. В OBS захопіть вікно PhoneBox Webcam і виберіть його джерелом віртуальної камери."
+      "s.phoneWebcam.hint": "Підключіть через USB телефон з Android 12 або новішим. Додайте камеру на панель і дозвольте керування. В OBS захопіть вікно PhoneBox Webcam і виберіть його джерелом віртуальної камери.",
+      "s.phoneWebcam.allowWifi": "Дозволити камеру через ADB по Wi-Fi"
     },
     "catalog": {
       "Phone webcam": "Камера телефона",
@@ -522,7 +542,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "पिछला",
       "s.phoneWebcam.front": "सामने का",
       "s.phoneWebcam.mode": "वीडियो मोड",
-      "s.phoneWebcam.hint": "Android 12 या उसके बाद का फ़ोन USB से जोड़ें। पैनल पर वेबकैम जोड़ें और नियंत्रण की अनुमति दें। OBS में PhoneBox Webcam विंडो कैप्चर करें और उसे वर्चुअल कैमरे के स्रोत के रूप में चुनें।"
+      "s.phoneWebcam.hint": "Android 12 या उसके बाद का फ़ोन USB से जोड़ें। पैनल पर वेबकैम जोड़ें और नियंत्रण की अनुमति दें। OBS में PhoneBox Webcam विंडो कैप्चर करें और उसे वर्चुअल कैमरे के स्रोत के रूप में चुनें।",
+      "s.phoneWebcam.allowWifi": "Wi-Fi ADB से वेबकैम की अनुमति दें"
     },
     "catalog": {
       "Phone webcam": "फ़ोन वेबकैम",
@@ -548,7 +569,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "Zadní",
       "s.phoneWebcam.front": "Přední",
       "s.phoneWebcam.mode": "Režim videa",
-      "s.phoneWebcam.hint": "Připojte telefon s Androidem 12 nebo novějším přes USB. Přidejte webkameru na panel a povolte ovládání. V OBS zachyťte okno PhoneBox Webcam a zvolte je jako zdroj virtuální kamery."
+      "s.phoneWebcam.hint": "Připojte telefon s Androidem 12 nebo novějším přes USB. Přidejte webkameru na panel a povolte ovládání. V OBS zachyťte okno PhoneBox Webcam a zvolte je jako zdroj virtuální kamery.",
+      "s.phoneWebcam.allowWifi": "Povolit webkameru přes Wi-Fi ADB"
     },
     "catalog": {
       "Phone webcam": "Webkamera telefonu",
@@ -574,7 +596,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "الخلفية",
       "s.phoneWebcam.front": "الأمامية",
       "s.phoneWebcam.mode": "وضع الفيديو",
-      "s.phoneWebcam.hint": "صِل هاتفًا يعمل بنظام Android 12 أو أحدث عبر USB. أضف الكاميرا إلى اللوحة واسمح بالتحكم. في OBS التقط نافذة PhoneBox Webcam وحددها مصدرًا للكاميرا الافتراضية."
+      "s.phoneWebcam.hint": "صِل هاتفًا يعمل بنظام Android 12 أو أحدث عبر USB. أضف الكاميرا إلى اللوحة واسمح بالتحكم. في OBS التقط نافذة PhoneBox Webcam وحددها مصدرًا للكاميرا الافتراضية.",
+      "s.phoneWebcam.allowWifi": "السماح بكاميرا الويب عبر ADB اللاسلكي"
     },
     "catalog": {
       "Phone webcam": "كاميرا ويب الهاتف",
@@ -600,7 +623,8 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.phoneWebcam.back": "後置",
       "s.phoneWebcam.front": "前置",
       "s.phoneWebcam.mode": "視訊模式",
-      "s.phoneWebcam.hint": "透過 USB 連接 Android 12 或更新版本的手機。將攝影機新增到面板並允許控制。在 OBS 擷取 PhoneBox Webcam 視窗，並將它選為虛擬攝影機的來源。"
+      "s.phoneWebcam.hint": "透過 USB 連接 Android 12 或更新版本的手機。將攝影機新增到面板並允許控制。在 OBS 擷取 PhoneBox Webcam 視窗，並將它選為虛擬攝影機的來源。",
+      "s.phoneWebcam.allowWifi": "允許透過 Wi-Fi ADB 使用網路攝影機"
     },
     "catalog": {
       "Phone webcam": "手機網路攝影機",
