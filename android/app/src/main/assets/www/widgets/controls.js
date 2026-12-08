@@ -65,7 +65,7 @@ function micsCameraText(r) {
     : tp('No microphone could be muted');
   const camera = r.camera === 'stopped' ? tp('OBS virtual camera stopped') : r.camera === 'off' ? tp('OBS virtual camera was already off')
     : r.camera === 'not-connected' ? tp('Camera not turned off: OBS is not connected') : tp('Camera not turned off: OBS did not stop the virtual camera');
-  return mics + ' · ' + camera;
+  return [mics, r.phoneWebcamStopped && tp('Phone webcam stopped'), camera].filter(Boolean).join(' · ');
 }
 async function micsCameraOff() {
   let result;

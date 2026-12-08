@@ -101,6 +101,8 @@ kept on the phone and survives a reload of the panel.
 
 ## Widgets
 
+**Phone webcam** sends the paired Android phone's camera to an OBS Virtual Camera on Windows. Enable it on the computer, allow control in the editor and tap **Start webcam**. The widget shows when the phone is connecting, active or stopping. Tap **Stop webcam** or use **Mics off, camera off** to release the phone's camera. [Setup instructions](SETUP.md#use-an-android-phone-as-a-webcam-on-windows)
+
 | Category | Widgets |
 |---|---|
 | **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch · **Next alarm** (the phone's next alarm, the one in the status bar, with a countdown; tap to open it in the app that set it; phone app only) |

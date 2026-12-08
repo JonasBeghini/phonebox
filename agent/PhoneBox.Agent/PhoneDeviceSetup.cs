@@ -64,27 +64,53 @@ public static class PhoneDeviceSetup
         if (!playbackDevices().Any(d => d.Contains(endpoint, StringComparison.OrdinalIgnoreCase)))
             return new(false, $"No playback device named like \"{endpoint}\". Install a virtual cable such as VB-CABLE ({CableUrl}), restart the computer, then press Set up again.");
 
-        var have = new[] { c.ServerPath, ManagedServerPath(cfg), Path.Combine(AppContext.BaseDirectory, "scrcpy-server") }
-            .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p) && Sha256Of(p) == sha256);
-        string? serverPath = c.ServerPath;
-        if (have is null)
-        {
-            byte[] bytes;
-            try { bytes = await download(ServerUrl, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
-            { return new(false, "Could not download scrcpy-server 5.0.1 from GitHub: " + ex.Message); }
-            if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != sha256)
-                return new(false, "The downloaded scrcpy-server is not the official 5.0.1 (SHA-256 differs); nothing was kept.");
-            var target = ManagedServerPath(cfg);
-            var tmp = target + ".part";
-            await File.WriteAllBytesAsync(tmp, bytes, ct);
-            File.Move(tmp, target, overwrite: true);
-            serverPath = null; // found next to the settings file without a path
-        }
-        else if (have != c.ServerPath) serverPath = null;
+        var (error, serverPath) = await PrepareFile(cfg, download, sha256, ct);
+        if (error is not null) return new(false, error);
 
         return Save(cfg, version, x => { x.PhoneMic.Enabled = true; x.PhoneMic.ServerPath = serverPath; },
             "Phone mic is on. Connect the phone through adb (USB or Android's wireless debugging); apps pick the cable's other end (for VB-CABLE: CABLE Output) as their microphone.");
+    }
+
+    internal static async Task<Result> SetupWebcamAsync(ConfigStore cfg,
+        Func<string, CancellationToken, Task<byte[]>> download, Func<CancellationToken, Task> verify, CancellationToken ct)
+    {
+        var version = cfg.Version;
+        var (error, _) = await PrepareFile(cfg, download, ScrcpyAudio.ServerSha256, ct);
+        if (error is not null) return new(false, error);
+        await verify(ct);
+        return Save(cfg, version, x => x.PhoneWebcam.Enabled = true,
+            "Ready. Add the Phone webcam widget and allow control. In OBS capture the PhoneBox Webcam window and use OBS Virtual Camera.");
+    }
+
+    private static readonly SemaphoreSlim ServerFileGate = new(1, 1);
+
+    private static async Task<(string? Error, string? ServerPath)> PrepareFile(ConfigStore cfg,
+        Func<string, CancellationToken, Task<byte[]>> download, string sha256, CancellationToken ct)
+    {
+        await ServerFileGate.WaitAsync(ct);
+        try
+        {
+            var configured = cfg.Get().PhoneMic.ServerPath;
+            var have = new[] { configured, ManagedServerPath(cfg), Path.Combine(AppContext.BaseDirectory, "scrcpy-server") }
+                .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p) && Sha256Of(p) == sha256);
+            if (have is not null) return (null, have == configured ? configured : null);
+            byte[] bytes;
+            try { bytes = await download(ServerUrl, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            { return ("Could not download scrcpy-server 5.0.1 from GitHub: " + ex.Message, null); }
+            if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != sha256)
+                return ("The downloaded scrcpy-server is not the official 5.0.1 (SHA-256 differs); nothing was kept.", null);
+            var target = ManagedServerPath(cfg);
+            var tmp = target + ".part";
+            try
+            {
+                await File.WriteAllBytesAsync(tmp, bytes, ct);
+                File.Move(tmp, target, overwrite: true);
+            }
+            finally { File.Delete(tmp); }
+            return (null, null);
+        }
+        finally { ServerFileGate.Release(); }
     }
 
     /// <summary>The names of the active playback devices.</summary>

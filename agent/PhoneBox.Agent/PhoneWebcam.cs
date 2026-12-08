@@ -1,0 +1,346 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace PhoneBox.Agent;
+
+public sealed class PhoneWebcamConfig
+{
+    public bool Enabled { get; set; }
+    public string Facing { get; set; } = "back";
+    public int Width { get; set; } = 1280;
+    public int Height { get; set; } = 720;
+    public int Fps { get; set; } = 30;
+
+    internal void Normalize()
+    {
+        Facing = Facing == "front" ? "front" : "back";
+        (Width, Height, Fps) = Width == 640 ? (640, 480, 15) : (1280, 720, 30);
+    }
+}
+
+public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMic mic, ILogger<PhoneWebcam> log) : BackgroundService
+{
+    private readonly object _gate = new();
+    private Session? _active;
+    private (string Serial, string Reason)? _failure;
+    private readonly Func<Action, CancellationToken, Task>? _capture;
+
+    internal PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMic mic, ILogger<PhoneWebcam> log,
+        Func<Action, CancellationToken, Task> capture) : this(config, usb, mic, log) => _capture = capture;
+
+    private sealed class Session(string serial, string authorization, string deviceId, string widget)
+    {
+        public string Serial { get; } = serial;
+        public string Authorization { get; } = authorization;
+        public string DeviceId { get; } = deviceId;
+        public string Widget { get; } = widget;
+        public CancellationTokenSource Cancel { get; } = new();
+        public Task Work { get; set; } = Task.CompletedTask;
+        public bool Streaming { get; set; }
+    }
+
+    public sealed record Status(string State, bool CanStart, bool CanStop, string? Reason = null);
+    private sealed class Unavailable(string reason) : IOException(reason);
+
+    internal static string? CableSerial(IEnumerable<string> serials)
+    {
+        var keys = serials.Take(2).ToArray();
+        return keys is [var serial] && !AgentConfig.IsNetworkSerial(serial) ? serial : null;
+    }
+
+    private static bool Allowed(AgentConfig cfg, string serial, string device, string widget) =>
+        cfg.PhoneWebcam.Enabled && cfg.UsesUsbDevice(serial)
+        && PanelWidgets.Find(cfg, device, widget, "phone-webcam")?.Bool("control") == true;
+
+    private Status Snapshot(string? serial, string device, string widget)
+    {
+        var cfg = config.Get();
+        if (!Supported && _capture is null) return new("unavailable", false, false, "unsupported-platform");
+        if (serial is null) return new("unavailable", false, false, "usb-required");
+        if (_active is { } active)
+            return active.Serial != serial ? new("unavailable", false, false, "occupied")
+                : active.Cancel.IsCancellationRequested ? new("stopping", false, false)
+                : new(active.Streaming ? "streaming" : "starting", false, true);
+        if (!cfg.PhoneWebcam.Enabled) return new("disabled", false, false, "disabled");
+        if (!Allowed(cfg, serial, device, widget)) return new("unavailable", false, false, "control-required");
+        return _failure is { } failure && failure.Serial == serial
+            ? new("error", true, false, failure.Reason) : new("ready", true, false);
+    }
+
+    internal async Task<IResult> Request(HttpRequest request, string widget, string action)
+    {
+        request.HttpContext.Response.Headers.CacheControl = "no-store";
+        var authorization = request.Headers.Authorization.ToString();
+        var serial = request.HttpContext.Connection.LocalPort == usb.Port
+            ? CableSerial(usb.SerialsOf(authorization)) : null;
+        var device = request.Headers["X-PhoneBox-Device"].ToString();
+        if (serial is null)
+            return Results.Json(new Status("unavailable", false, false, "usb-required"), statusCode: 403);
+        Task? stop = null;
+        lock (_gate)
+        {
+            var state = Snapshot(serial, device, widget);
+            if (action == "status") return Results.Json(state);
+            if (action == "stop")
+            {
+                if (_active is { } active && active.Serial != serial) return Results.Json(state, statusCode: 403);
+                stop = CancelActive();
+            }
+            else
+            {
+                if (_active is { } active && active.Serial == serial && state.CanStop) return Results.Json(state);
+                if (!state.CanStart)
+                    return Results.Json(state, statusCode: state.Reason is "control-required" or "disabled" ? 403 : 409);
+                var session = new Session(serial, authorization, device, widget);
+                _failure = null;
+                _active = session;
+                session.Work = Task.Run(() => Capture(session));
+                return Results.Json(Snapshot(serial, device, widget), statusCode: 202);
+            }
+        }
+        await stop;
+        lock (_gate) return Results.Json(Snapshot(serial, device, widget));
+    }
+
+    private Task CancelActive()
+    {
+        _active?.Cancel.Cancel();
+        return _active?.Work ?? Task.CompletedTask;
+    }
+
+    public async Task<bool> StopCapture()
+    {
+        Task work;
+        lock (_gate)
+        {
+            if (_active is null) return false;
+            work = CancelActive();
+        }
+        await work;
+        return true;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            while (await timer.WaitForNextTickAsync(stoppingToken))
+                lock (_gate)
+                    if (_active is { } s && (!Allowed(config.Get(), s.Serial, s.DeviceId, s.Widget)
+                        || CableSerial(usb.SerialsOf(s.Authorization)) != s.Serial))
+                        _ = CancelActive();
+        }
+        finally { await StopCapture(); }
+    }
+
+    private async Task Capture(Session session)
+    {
+        string? failure = null;
+        try
+        {
+            var token = session.Cancel.Token;
+            void FramePresented()
+            {
+                lock (_gate)
+                    if (_active == session && !token.IsCancellationRequested) session.Streaming = true;
+            }
+            if (_capture is not null)
+                await _capture(FramePresented, token);
+            else
+            {
+                var cfg = config.Get();
+                var adb = AdbReverse.FindAdb(cfg.AdbPath) ?? throw new Unavailable("adb-required");
+                var transport = await UsbTransport(adb, session.Serial, token);
+                await CheckAndroid(adb, transport, token);
+                await mic.PrepareServer(adb, transport, cfg.PhoneMic, token);
+                await CheckCamera(adb, transport, cfg.PhoneWebcam, token);
+                await StreamCamera(adb, transport, cfg.PhoneWebcam, FramePresented, session.Cancel.Cancel, token);
+            }
+        }
+        catch (OperationCanceledException) when (session.Cancel.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            failure = ex is Unavailable ? ex.Message : "capture-failed";
+            log.LogDebug(ex, "Phone webcam stopped");
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _failure = session.Cancel.IsCancellationRequested || failure is null ? null : (session.Serial, failure);
+                _active = null;
+                session.Cancel.Dispose();
+            }
+        }
+    }
+
+    internal static Dictionary<string, string> PhysicalTransports(string devices)
+    {
+        var found = new Dictionary<string, string>();
+        var seen = new HashSet<string>();
+        foreach (Match block in Regex.Matches(devices, @"(?m)^device\s*\{([^{}]*)\}"))
+        {
+            var fields = block.Groups[1].Value.Split('\n').Select(line => line.Trim()).ToArray();
+            var serial = fields.FirstOrDefault(line => line.StartsWith("serial: \"", StringComparison.Ordinal)
+                && line.EndsWith('"'))?[9..^1];
+            if (string.IsNullOrWhiteSpace(serial)) continue;
+            if (!seen.Add(serial)) { found.Remove(serial); continue; }
+            if (AgentConfig.IsNetworkSerial(serial) || !fields.Contains("connection_type: USB") || !fields.Contains("state: DEVICE"))
+                continue;
+            var id = fields.FirstOrDefault(line => line.StartsWith("transport_id: ", StringComparison.Ordinal))?[14..];
+            if (ulong.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+                found.Add(serial, number.ToString(CultureInfo.InvariantCulture));
+        }
+        return found;
+    }
+
+    private static async Task<string> UsbTransport(string adb, string serial, CancellationToken ct) =>
+        (await ReadUsbTransports(adb, ct)).GetValueOrDefault(serial) ?? throw new Unavailable("usb-required");
+
+    private static async Task<Dictionary<string, string>> ReadUsbTransports(string adb, CancellationToken ct)
+    {
+        // The Windows native ADB backend omits the USB bus path in "devices -l". The transport snapshot
+        // reports the connection type explicitly, even with several wired and wireless phones attached.
+        var psi = new ProcessStartInfo(adb)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+            RedirectStandardError = true, WorkingDirectory = AppPaths.NeutralCwd,
+        };
+        psi.ArgumentList.Add("track-devices");
+        psi.ArgumentList.Add("--proto-text");
+        using var client = Process.Start(psi) ?? throw new IOException("ADB did not start.");
+        client.BeginErrorReadLine();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(4));
+        try
+        {
+            var stream = client.StandardOutput.BaseStream;
+            var header = new byte[4];
+            await stream.ReadExactlyAsync(header, timeout.Token);
+            if (!int.TryParse(Encoding.ASCII.GetString(header), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var length))
+                throw new InvalidDataException("Invalid ADB device snapshot.");
+            var body = new byte[length];
+            await stream.ReadExactlyAsync(body, timeout.Token);
+            return PhysicalTransports(Encoding.UTF8.GetString(body));
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested && ex is IOException or OperationCanceledException)
+        {
+            throw new Unavailable("adb-required");
+        }
+        finally
+        {
+            // Only this host-side tracker is ours. Keep the ADB server and phone shell sessions running.
+            try { if (!client.HasExited) client.Kill(); } catch (InvalidOperationException) { }
+        }
+    }
+
+    private static async Task CheckAndroid(string adb, string transport, CancellationToken ct)
+    {
+        var api = await AdbReverse.Adb(adb, ["-t", transport, "shell", "getprop", "ro.build.version.sdk"], ct);
+        if (!int.TryParse(api.Trim(), out var level) || level < 31) throw new Unavailable("android-too-old");
+    }
+
+    private static async Task CheckCamera(string adb, string transport, PhoneWebcamConfig preset, CancellationToken ct)
+    {
+        var listing = await AdbReverse.Adb(adb, ["-t", transport, "shell", ScrcpyVideo.ListCamerasCommand], ct);
+        if (!ScrcpyVideo.SupportsPreset(listing, preset)) throw new Unavailable("camera-mode-unavailable");
+    }
+
+    internal async Task<PhoneDeviceSetup.Result> Setup(CancellationToken ct)
+    {
+        if (!Supported) return new(false, "Phone webcam requires the Windows agent.");
+        try
+        {
+            CheckDecoder();
+            var cfg = config.Get();
+            var adb = AdbReverse.FindAdb(cfg.AdbPath) ?? throw new Unavailable("adb-required");
+            var devices = await ReadUsbTransports(adb, ct);
+            var candidates = devices.Where(entry => cfg.UsesUsbDevice(entry.Key)).Select(entry => entry.Value).ToArray();
+            if (candidates is not [var transport]) throw new Unavailable("usb-required");
+            using var http = new HttpClient();
+            await CheckAndroid(adb, transport, ct);
+            return await PhoneDeviceSetup.SetupWebcamAsync(config,
+                (url, token) => PhoneDeviceSetup.DownloadAsync(http, url, token), async token =>
+                {
+                    await mic.PrepareServer(adb, transport, config.Get().PhoneMic, token);
+                    await CheckCamera(adb, transport, cfg.PhoneWebcam, token);
+                }, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            log.LogDebug(ex, "Phone webcam setup did not finish");
+            return new(false, ex.Message switch
+            {
+                "adb-required" => "Configure ADB in desktop settings.",
+                "usb-required" => "Connect one authorized Android phone by USB or select the phone to use.",
+                "android-too-old" => "Phone webcam requires Android 12 or later.",
+                "camera-mode-unavailable" => "Choose another lens or video mode for this phone.",
+                _ => "Could not check the Windows H.264 decoder or USB connection.",
+            });
+        }
+    }
+
+    private async Task StreamCamera(string adb, string transport, PhoneWebcamConfig preset,
+        Action frame, Action closed, CancellationToken ct)
+    {
+        var scid = RandomNumberGenerator.GetInt32(0, int.MaxValue);
+        ct.ThrowIfCancellationRequested();
+        // Get the port even if Stop is pressed while ADB installs the forward, so it can always be removed.
+        var forward = await AdbReverse.Adb(adb,
+            ["-t", transport, "forward", "tcp:0", "localabstract:" + ScrcpyAudio.SocketName(scid)], CancellationToken.None);
+        if (!int.TryParse(forward.Trim(), out var port) || port is < 1 or > 65535)
+            throw new IOException("ADB did not allocate a port.");
+        Process? server = null;
+        try
+        {
+            ct.ThrowIfCancellationRequested();
+            var psi = new ProcessStartInfo(adb)
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+                RedirectStandardError = true, WorkingDirectory = AppPaths.NeutralCwd,
+            };
+            foreach (var arg in new[] { "-t", transport, "shell", ScrcpyVideo.Command(scid, preset) })
+                psi.ArgumentList.Add(arg);
+            server = Process.Start(psi) ?? throw new IOException("ADB did not start.");
+            server.BeginOutputReadLine();
+            server.BeginErrorReadLine();
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                using var socket = await PhoneMic.Connect(port, server, deadline.Token);
+                using var stream = new NetworkStream(socket);
+                await Present(stream, () =>
+                {
+                    frame();
+                    deadline.CancelAfter(TimeSpan.FromSeconds(5));
+                }, closed, deadline.Token);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new Unavailable("no-frames"); }
+        }
+        finally
+        {
+            if (server is not null)
+            {
+                if (!await PhoneMic.Exited(server, 1500))
+                    try { await AdbReverse.Adb(adb, ["-t", transport, "shell", "pkill", "-f", $"'[s]cid={scid:x8}'"], CancellationToken.None, true); }
+                    catch (Exception ex) { log.LogDebug(ex, "Could not stop the phone webcam server"); }
+                server.Dispose();
+            }
+            try { await AdbReverse.Adb(adb, ["-t", transport, "forward", "--remove", $"tcp:{port}"], CancellationToken.None, true); }
+            catch (Exception ex) { log.LogDebug(ex, "Could not remove the phone webcam forward"); }
+        }
+    }
+
+#if !WINDOWS
+    private static bool Supported => false;
+    private static void CheckDecoder() => throw new PlatformNotSupportedException();
+    private static Task Present(Stream stream, Action frame, Action closed, CancellationToken ct) =>
+        throw new PlatformNotSupportedException();
+#endif
+}

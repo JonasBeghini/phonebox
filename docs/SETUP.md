@@ -2,7 +2,7 @@
 
 [Back to PhoneBox](../README.md) · [User guide](GUIDE.md) · [Development](DEVELOPMENT.md)
 
-[Quick start](#quick-start) · [Wi-Fi & Tailscale](#wi-fi--tailscale) · [Updates](#updates) · [FAQ & troubleshooting](#faq--troubleshooting)
+[Quick start](#quick-start) · [Wi-Fi & Tailscale](#wi-fi--tailscale) · [Updates](#updates) · [Phone webcam](#use-an-android-phone-as-a-webcam-on-windows) · [FAQ & troubleshooting](#faq--troubleshooting)
 
 ## Quick start
 
@@ -393,6 +393,14 @@ the agent uses no phone over Wi-Fi). The pairing code is used once and never sav
 mDNS discovery is on in adb (the default in current Platform Tools) it can reconnect to the phone by itself without
 **Pair** or **Connect**. To end that, remove this computer on the phone under *Paired devices*, or turn Wireless
 debugging off.
+
+## Use an Android phone as a webcam on Windows
+
+Connect a phone running Android 12 or later with a USB data cable and authorize USB debugging. In **Settings › General › Phone webcam**, select a lens and video mode and press **Set up**. PhoneBox checks the Windows H.264 decoder and available camera modes, and prepares the same verified scrcpy server used by Phone mic. Set up leaves capture off until you start it from the panel.
+
+Add **Phone webcam** in the layout editor and enable **Allow webcam control from the phone**. Tap **Start webcam** to open the `PhoneBox Webcam` window. In OBS Studio add a **Window Capture** source, select that window, require an exact title match, and capture the client area with the cursor off. In the Virtual Camera settings, select output type **Source** and choose your Window Capture. Start the OBS Virtual Camera and select it as your camera in the meeting app. Keep the PhoneBox window open and restored during the call.
+
+Tap **Stop webcam** or close the window to release the phone's camera. Disconnecting the cable ends the session. After reconnecting, tap Start again. If a lens or mode is unavailable, choose a supported combination in Settings and retry.
 
 ## FAQ & troubleshooting
 

@@ -110,6 +110,7 @@ public sealed class AgentConfig
     /// <summary>Websites checked with a plain GET for the Website status widget and the "a website is down" rule (off by default). The phone gets their names and results, never their addresses.</summary>
     public WebsiteConfig Websites { get; set; } = new();
     /// <summary>The phone's microphone, played into a virtual audio cable (Windows; off by default).</summary>
+    public PhoneWebcamConfig PhoneWebcam { get; set; } = new();
     public PhoneMicConfig PhoneMic { get; set; } = new();
 
     private PhoneConfig? PhoneFor(string? deviceId) =>
@@ -1474,6 +1475,8 @@ public sealed partial class ConfigStore(string path)
         c.Bambu = BambuConfig.Normalized(c.Bambu);
         c.OctoPrint = OctoPrintConfig.Normalized(c.OctoPrint);
         c.Websites = WebsiteConfig.Normalized(c.Websites);
+        c.PhoneWebcam ??= new();
+        c.PhoneWebcam.Normalize();
         c.PhoneMic ??= new();
         var mic = c.PhoneMic;
         if (!ScrcpyAudio.MicSources.Contains(mic.Source)) mic.Source = "mic-camcorder";

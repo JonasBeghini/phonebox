@@ -174,6 +174,7 @@ AddMonitor<RuleEngine>(builder.Services);
 AddMonitor<ChargeGuard>(builder.Services);
 // the phone's microphone into a virtual cable (off by default)
 AddMonitor<PhoneMic>(builder.Services);
+AddMonitor<PhoneWebcam>(builder.Services);
 builder.Services.AddHostedService<Tray>();
 // #1008: names a background service that failed and stopped the host, for the exit code below
 builder.Services.AddSingleton(sp => new HostFailure(() => sp.GetServices<IHostedService>(), sp.GetRequiredService<ILogger<HostFailure>>()));
@@ -657,6 +658,15 @@ app.MapGet("/api/guba", async (ConfigStore cfg, string? code, int? count) =>
 });
 
 // Phone mic status for the settings page and scripts (local port only: not a phone path, see Lan.AllowedOverLan).
+app.MapGet("/api/phone-webcam", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
+    webcam.Request(request, widget ?? "", "status"));
+app.MapPost("/api/phone-webcam/start", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
+    webcam.Request(request, widget ?? "", "start"));
+app.MapPost("/api/phone-webcam/stop", (HttpRequest request, PhoneWebcam webcam) =>
+    webcam.Request(request, "", "stop"));
+app.MapPost("/api/phone-webcam/setup", async (HttpRequest request, PhoneWebcam webcam, CancellationToken ct) =>
+    request.HttpContext.Connection.LocalPort != Port ? Results.StatusCode(403) : Results.Json(await webcam.Setup(ct)));
+
 app.MapGet("/api/phone-mic", (PhoneMic mic) => Results.Json(new { mic = mic.Snapshot() }));
 app.MapPost("/api/phone-mic/mute", (bool? muted, PhoneMic mic) =>
 {

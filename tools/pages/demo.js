@@ -744,6 +744,11 @@
   }
 
   async function handle(method, path, q, body, headers) {
+    if (path === '/api/phone-webcam' || path === '/api/phone-webcam/start' || path === '/api/phone-webcam/stop') {
+      if (method === 'POST') sessionStorage.setItem('pb-demo-phone-webcam', path.endsWith('/start') ? 'on' : 'off');
+      const webcamActive = sessionStorage.getItem('pb-demo-phone-webcam') === 'on';
+      return json({ state: webcamActive ? 'streaming' : 'ready', canStart: !webcamActive, canStop: webcamActive, reason: null });
+    }
     if (path === '/api/controls/obs') return json(deckObsState());
     if (path.startsWith('/api/controls/obs/') && method === 'POST') {
       // ObsMonitor.DeckAct: only when a widget allows control, and only for inputs, sources and scenes OBS really has

@@ -64,8 +64,9 @@ public sealed partial class ControlDeck : BackgroundService
     private readonly PushStore? _push;
     private readonly AudioControl? _master;
     private readonly IVirtualCamera? _camera;
-    public ControlDeck(ConfigStore config, AudioControl audio, MediaMonitor media, ILogger<ControlDeck> log, SpotifyControl spotify, PlexControl plex, PushStore push, ObsMonitor obs)
-        : this(config, CreateNative(audio, media, log), log, null, push, audio, spotify, plex: plex, camera: obs) { }
+    private readonly PhoneWebcam? _phoneWebcam;
+    public ControlDeck(ConfigStore config, AudioControl audio, MediaMonitor media, ILogger<ControlDeck> log, SpotifyControl spotify, PlexControl plex, PushStore push, ObsMonitor obs, PhoneWebcam phoneWebcam)
+        : this(config, CreateNative(audio, media, log), log, null, push, audio, spotify, plex: plex, camera: obs) => _phoneWebcam = phoneWebcam;
 
     private static IDeckNative CreateNative(AudioControl audio, MediaMonitor media, ILogger log)
     {
@@ -484,6 +485,7 @@ public sealed partial class ControlDeck : BackgroundService
     /// </summary>
     private async Task<DeckResult> MicsCameraOff(CancellationToken ct)
     {
+        var stopPhoneWebcam = _phoneWebcam?.StopCapture();
         var audio = _native.Audio();
         var mics = audio.Available ? audio.Devices.Where(d => d.CanControl && d.Direction == "input").ToArray() : [];
         string micState;
@@ -532,8 +534,11 @@ public sealed partial class ControlDeck : BackgroundService
             "not-connected" => "Camera not turned off: OBS is not connected",
             _ => "Camera not turned off: OBS did not stop the virtual camera",
         };
+        var phoneWebcamStopped = stopPhoneWebcam is not null && await stopPhoneWebcam;
+        if (phoneWebcamStopped) cameraText = "Phone webcam stopped · " + cameraText;
         _log.LogInformation("Mics off, camera off: {Mics}; {Camera}", micText, cameraText);
-        return new(ok, ok ? null : micText + " · " + cameraText, Mics: micState, Camera: cameraState);
+        return new(ok, ok ? null : micText + " · " + cameraText, Mics: micState, Camera: cameraState,
+            PhoneWebcamStopped: phoneWebcamStopped ? true : null);
     }
 
     /// <summary>

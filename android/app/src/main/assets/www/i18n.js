@@ -14131,6 +14131,22 @@
   // entry, so a language can be filled in here without touching the widgets.
   const PANEL = {
     'pt-BR': {
+      'Enable Phone webcam in desktop settings': 'Ative a webcam nas configurações do computador',
+      'Ready to use over USB': 'Pronta para usar por USB',
+      'Connecting to the phone camera…': 'Conectando à câmera do telefone…',
+      'Phone camera active': 'Câmera do telefone ativa',
+      'Stopping the phone camera…': 'Parando a câmera do telefone…',
+      'Connect this phone with a USB data cable': 'Conecte este telefone com um cabo USB de dados',
+      'Allow webcam control in the layout editor': 'Permita o controle da webcam no editor de layout',
+      'Phone webcam requires the Windows agent': 'A webcam precisa do agente Windows',
+      'Phone webcam requires Android 12 or later': 'A webcam precisa do Android 12 ou superior',
+      'Configure ADB in desktop settings': 'Configure o ADB nas configurações do computador',
+      'Another phone is using the webcam': 'Outro telefone está usando a webcam',
+      'No video received. Check the USB cable and try again.': 'Nenhum vídeo recebido. Verifique o cabo USB e tente de novo.',
+      'Check the selected lens and close other camera apps': 'Confira a lente selecionada e feche outros apps de câmera',
+      'Choose a supported lens and video mode in desktop settings': 'Escolha uma lente e um modo de vídeo compatíveis nas configurações do computador',
+      'Camera failed. Check the USB connection and camera mode.': 'A câmera falhou. Verifique a conexão USB e o modo de vídeo.',
+      'Phone webcam is unavailable': 'Webcam do telefone indisponível',
       // Control Deck buttons, trackpad hint, moon phases and GPU chips
       'Hold: sleep': 'Segure: repouso',
       'Hold: restart': 'Segure: reiniciar',

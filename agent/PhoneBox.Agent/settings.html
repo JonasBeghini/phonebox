@@ -911,6 +911,14 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="row"><button class="btn sm" id="obsTest" data-i18n="s.test">Test</button><span class="hint" id="obsState"></span></div>
       </div>
 
+      <div class="card" data-status="phoneWebcam.enabled" data-area="device" id="phoneWebcamCard">
+        <h3 data-i18n="s.phoneWebcam.title">Phone webcam</h3>
+        <div class="row"><label class="switch"><input type="checkbox" data-bind="phoneWebcam.enabled" aria-labelledby="phoneWebcamEnabledLabel"><span></span></label> <span id="phoneWebcamEnabledLabel" data-i18n="s.phoneWebcam.enable">Allow the connected phone to start its webcam</span></div>
+        <div class="row"><label><span data-i18n="s.phoneWebcam.lens">Lens</span> <select data-bind="phoneWebcam.facing"><option value="back" data-i18n="s.phoneWebcam.back">Rear</option><option value="front" data-i18n="s.phoneWebcam.front">Front</option></select></label>
+        <label><span data-i18n="s.phoneWebcam.mode">Video mode</span> <select data-bind="phoneWebcam.width" data-type="int"><option value="1280">1280 × 720 · 30 fps</option><option value="640">640 × 480 · 15 fps</option></select></label></div>
+        <div class="row"><button class="btn sm" id="phoneWebcamSetup" data-setup="/api/phone-webcam/setup" data-i18n="s.phoneMic.setup">Set up</button><span class="hint" id="phoneWebcamSetupState" aria-live="polite"></span></div>
+        <p class="hint" data-i18n="s.phoneWebcam.hint">Connect an Android 12 or newer phone over USB. Add Phone webcam to its panel and allow control. In OBS, capture the PhoneBox Webcam window and select that source for OBS Virtual Camera.</p>
+      </div>
       <div class="card" data-status="phoneMic.enabled" data-area="device" id="phoneMicCard">
         <h3 data-i18n="s.phoneMic.title">Phone mic</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="phoneMic.enabled" aria-labelledby="phoneMicEnabledLabel"><span></span></label> <span id="phoneMicEnabledLabel" data-i18n="s.phoneMic.enable">Use the phone's microphone as a computer microphone</span></div>
@@ -1406,6 +1414,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-spotify.js"></script>
 <script src="../panel/locale-zz-phone-oled.js"></script>
 <script src="../panel/locale-zz-screen-camera.js"></script>
+<script src="../panel/locale-zz-phone-webcam.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
@@ -3996,7 +4005,7 @@ async function renderPhoneMicState() {
 }
 // Set up (the only thing that turns the mic on besides its switch): runs on the agent, which saves the settings
 // itself, so the page reloads them afterwards; unsaved edits would be lost, so it asks for a save first.
-for (const id of ['phoneMicSetup']) {
+for (const id of ['phoneMicSetup', 'phoneWebcamSetup']) {
   $(id).onclick = async () => {
     const b = $(id), out = $(id + 'State');
     if (JSON.stringify(cfg) !== saved) { out.textContent = t('s.phoneMic.saveFirst'); return; }
@@ -4415,6 +4424,7 @@ const RULE_PRESETS = [
 let activeRules = [];
 
 function renderRules() {
+  cfg.phoneWebcam ??= { enabled: false, facing: 'back', width: 1280, height: 720, fps: 30 };
   cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [], actions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
   $('rulePresets').replaceChildren(...RULE_PRESETS.map(([label, make]) => h('button', { class: 'btn', onclick: () => {
     cfg.rules.push({ id: '', enabled: true, ...make() });
@@ -5811,7 +5821,8 @@ async function loadInfo() {
     lhmStatus.dataset.i18n = lhmKey;
     if (lhmStatus.textContent !== lhmText) lhmStatus.textContent = lhmText;
     $('cameraScreen').hidden = osName !== 'windows'; // ffmpeg's gdigrab: Windows only
-    if ($('phoneMicCard')) { $('phoneMicCard').hidden = osName !== 'windows'; if (osName === 'windows') renderPhoneMicState(); }
+    if ($('phoneWebcamCard')) $('phoneWebcamCard').hidden = osName !== 'windows';
+    if (phoneMicCard) { $('phoneMicCard').hidden = osName !== 'windows'; if (osName === 'windows') renderPhoneMicState(); }
     $('deviceBatteriesCard').hidden = osName !== 'windows'; // the Corsair reader is Windows only
     $('followComputerLockOption').style.display = osName === 'macos' ? '' : 'none';
     $('bridgeCard').style.display = osName === 'macos' ? '' : 'none';

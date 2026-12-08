@@ -1,4 +1,5 @@
 {
+  "phoneWebcam": { "enabled": false, "facing": "back", "width": 1280, "height": 720, "fps": 30 },
   // PhoneBox settings. Easiest to edit at http://127.0.0.1:8765.
   // Manual edits are picked up on the next request; no restart needed.
 

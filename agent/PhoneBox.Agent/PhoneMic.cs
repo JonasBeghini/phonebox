@@ -361,7 +361,7 @@ public sealed class PhoneMic : BackgroundService
 
     private long LiveFor() => _state == "live" ? Environment.TickCount64 - Interlocked.Read(ref _liveSince) : -1;
 
-    private static async Task<bool> Exited(Process p, int ms)
+    internal static async Task<bool> Exited(Process p, int ms)
     {
         try
         {
@@ -401,7 +401,7 @@ public sealed class PhoneMic : BackgroundService
     /// adb accepts a forward at once and closes it when nothing listens on the phone yet, so a connection counts only
     /// once the server's dummy byte arrives.
     /// </summary>
-    private static async Task<Socket> Connect(int port, Process server, CancellationToken ct)
+    internal static async Task<Socket> Connect(int port, Process server, CancellationToken ct)
     {
         var deadline = Environment.TickCount64 + 8000;
         var one = new byte[1];
@@ -415,9 +415,10 @@ public sealed class PhoneMic : BackgroundService
                 await socket.ConnectAsync(new IPEndPoint(IPAddress.Loopback, port), ct);
                 using var wait = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 wait.CancelAfter(1500);
-                if (await socket.ReceiveAsync(one, SocketFlags.None, wait.Token) == 1) return socket;
+                if (await socket.ReceiveAsync(one, SocketFlags.None, wait.Token) == 1 && one[0] == 0) return socket;
             }
             catch (Exception ex) when (ex is SocketException or OperationCanceledException && !ct.IsCancellationRequested) { }
+            catch { socket.Dispose(); throw; }
             socket.Dispose();
             if (Environment.TickCount64 > deadline) throw new IOException("the phone's scrcpy server did not answer");
             await Task.Delay(100, ct);
@@ -458,10 +459,28 @@ public sealed class PhoneMic : BackgroundService
         return Convert.ToHexStringLower(SHA256.HashData(f)) == ScrcpyAudio.ServerSha256;
     }
 
+    private readonly SemaphoreSlim _serverPreparation = new(1, 1);
+
     private async Task EnsureServer(string adb, string serial, PhoneMicConfig c, CancellationToken ct)
     {
         if (_pushed.Contains(serial)) return;
-        var path = ServerFile(c);
+        await PrepareServer(adb, serial, c, ct, byTransport: false);
+        _pushed.Add(serial);
+    }
+
+    internal async Task PrepareServer(string adb, string target, PhoneMicConfig c, CancellationToken ct, bool byTransport = true)
+    {
+        await _serverPreparation.WaitAsync(ct);
+        try { await PrepareServerCore(adb, byTransport ? "-t" : "-s", target, c, ct); }
+        finally { _serverPreparation.Release(); }
+    }
+
+    private async Task PrepareServerCore(string adb, string selector, string target, PhoneMicConfig c, CancellationToken ct)
+    {
+        var path = selector == "-t"
+            ? new[] { c.ServerPath, PhoneDeviceSetup.ManagedServerPath(_cfg), Path.Combine(AppContext.BaseDirectory, "scrcpy-server") }
+                .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p) && IsOfficialServer(p))
+            : ServerFile(c);
         if (path is null || !File.Exists(path))
             throw new FileNotFoundException("scrcpy-server 5.0.1 not found: press Set up in the phone mic settings");
         var info = new FileInfo(path);
@@ -471,16 +490,15 @@ public sealed class PhoneMic : BackgroundService
             if (!IsOfficialServer(path)) throw new InvalidDataException("the scrcpy-server file is not the official 5.0.1 (SHA-256 differs)");
             _verifiedServer = key;
         }
-        var remote = await AdbReverse.Adb(adb, $"-s {serial} shell sha256sum {ScrcpyAudio.RemotePath}", ct, anyExit: true);
+        var remote = await AdbReverse.Adb(adb, [selector, target, "shell", "sha256sum", ScrcpyAudio.RemotePath], ct, anyExit: true);
         if (!remote.StartsWith(ScrcpyAudio.ServerSha256, StringComparison.OrdinalIgnoreCase))
         {
             var psi = new ProcessStartInfo(adb);
-            foreach (var a in new[] { "-s", serial, "push", path, ScrcpyAudio.RemotePath }) psi.ArgumentList.Add(a);
+            foreach (var a in new[] { selector, target, "push", path, ScrcpyAudio.RemotePath }) psi.ArgumentList.Add(a);
             var r = await ToolProcess.RunAsync(psi, TimeSpan.FromSeconds(30), ct);
             if (r.ExitCode != 0) throw new IOException("could not copy scrcpy-server to the phone");
-            _log.LogInformation("phone mic: scrcpy-server copied to {Device}", serial);
+            _log.LogInformation("phone mic: scrcpy-server copied to {Device}", target);
         }
-        _pushed.Add(serial);
     }
 
     /// <summary>The phone was unplugged or replaced: check its copy again next time.</summary>
