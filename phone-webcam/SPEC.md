@@ -2,6 +2,23 @@
 
 Especificação para implementação sobre `395b0ed9`. O resultado esperado é ver a imagem ao vivo do telefone em uma chamada no Windows. O usuário habilita o recurso no computador, toca em **Iniciar webcam** no telefone e seleciona **OBS Virtual Camera** no aplicativo da chamada. **Parar** libera a câmera física mesmo se o OBS tiver travado.
 
+## Ponto de partida para continuar neste chat
+
+A raiz Git é `C:\Projetos\PhoneBox\repo`, a branch de trabalho é `spec/phone-webcam` e este arquivo concentra a especificação. A pasta irmã `..\install` contém uma distribuição anterior. Desenvolver e testar o agente e o APK do checkout. A troca de modelo pode continuar nesta mesma branch. Começar com `git status -sb` e `git diff --stat upstream/main...HEAD` para reconhecer trabalho já feito. No momento da redação há apenas documentação e nenhuma validação física registrada.
+
+**Primeira unidade de trabalho.** Identificar o alvo com `adb devices -l` e `adb -s SERIAL shell getprop ro.build.version.sdk`, substituindo SERIAL pelo aparelho escolhido. Sem aparelho disponível, avançar com o parser 5.0.1, fixtures sintéticas, máquina de estados e builds. Registrar a prova física como pendente. Para API 31+ seguir a sequência numerada abaixo. Para um alvo confirmado com API 21–30, usar o capturador da última seção e conservar o mesmo contrato de controle, janela do agente e saída OBS.
+
+## Mapa de integração no projeto
+
+| Entrega | Arquivos e convenções existentes |
+|---|---|
+| Serviço e transporte | Em `agent/PhoneBox.Agent/`, seguir o registro `AddMonitor<PhoneMic>` de `Program.cs`. Rotas, monitor e desligamento geral devem resolver a mesma instância de `PhoneWebcam`. Seguir o isolamento por `#if WINDOWS` de `PhoneMic.Windows.cs` para compilar o alvo portátil. Concentrar o parser de bytes em arquivo próprio testável neste alvo. |
+| Autorização USB | `UsbLink.Allowed(method, path)` já delega rotas comuns a `Lan.AllowedOverLan`. Adicionar as exceções específicas da webcam a `UsbLink.Allowed` e conferir o método na própria rota. Usar `UsbLink.SerialsOf(authorization)` para resolver os candidatos e validar o transporte físico. Um header de identificação fornecido pelo painel, sozinho, não comprova posse. |
+| Desligamento geral | Estender `MicsCameraOff` em `ControlDeck.cs` e cobrir o resultado em `ControlDeckPanicTests.cs`. Executar a parada local mesmo se falhar o mute ou o envio de `StopVirtualCam`. Preservar o retorno existente de cada operação e explicitar falha parcial. |
+| Editor e configuração | Em `agent/PhoneBox.Agent/`, manter coerentes `Config.cs`, `config.default.json`, `config.default.linux.json`, `config.default.macos.json`, `widgets.json` e `settings.html`. Testar salvar, reabrir e carregar configuração anterior sem a nova chave. |
+| Painel Android | Criar `android/app/src/main/assets/www/widgets/phone-webcam.js`, registrar `W['phone-webcam']` via `registry.js`, importar o módulo em `main.js` e acrescentar a entrada em `WIDGET_ICONS` no mesmo arquivo. Usar os helpers de DOM, tradução e chamadas ao agente já empregados pelos widgets, renderizar texto com `textContent` e preservar compatibilidade com Chromium 83. |
+| Testes e documentação de uso | Usar `agent/PhoneBox.Agent.Tests/UsbLinkTests.cs` e `PhoneMicTests.cs` como referência. Criar casos da webcam ao lado deles e em `tools/ui-tests/phone-webcam.spec.js`. Na implementação, documentar a preparação em `docs/SETUP.md`, o uso em `docs/GUIDE.md` e o tratamento dos dados em `PRIVACY.md`. |
+
 ## Escopo e compatibilidade
 
 | Requisito da primeira versão | Como verificar |
@@ -22,7 +39,7 @@ O painel continua compatível com API 21. O UMIDIGI BISON de referência usa And
 4. No OBS, adicionar **Captura de janela**, selecionar esse título, exigir correspondência exata, capturar apenas a área cliente e desmarcar o cursor. Em **Câmera virtual**, escolher saída do tipo **Fonte** e essa captura. O usuário inicia a câmera virtual e escolhe **OBS Virtual Camera** no Teams, Zoom ou navegador. O status de captura do PhoneBox é independente do estado de transmissão do OBS. [Captura de janela](https://obsproject.com/kb/window-capture-sources) · [Saída por fonte](https://obsproject.com/kb/virtual-camera-guide)
 5. Ao parar, apagar a imagem da janela imediatamente e encerrar a captura. Fechar a janela, desabilitar o recurso, revogar o widget ou desconectar o USB também encerra a sessão. A reconexão exige novo toque nesta versão. O controle geral **Mics off, camera off** deve encerrar também a captura do telefone, inclusive quando o OBS estiver indisponível.
 
-O caminho de dados é câmera → codificador H.264 do Android → socket exclusivo via ADB → decodificador Media Foundation → janela do agente → fonte do OBS → câmera selecionável na chamada. O widget transporta apenas comandos e estado. O agente não precisa expor imagens por HTTP, salvar quadros ou instalar um driver. Essa escolha implementa a opção de fonte OBS prevista no [roadmap](ROADMAP.md) e na [issue original](https://github.com/ersinkoc/phonebox/issues/661).
+O caminho de dados é câmera → codificador H.264 do Android → socket exclusivo via ADB → decodificador Media Foundation → janela do agente → fonte do OBS → câmera selecionável na chamada. O widget transporta apenas comandos e estado. O agente não precisa expor imagens por HTTP, salvar quadros ou instalar um driver. Essa escolha implementa a opção de fonte OBS prevista no [roadmap](../docs/ROADMAP.md) e na [issue original](https://github.com/ersinkoc/phonebox/issues/661).
 
 ## Sequência de implementação
 
@@ -40,7 +57,7 @@ No alvo Windows, inicializar Media Foundation e instanciar `CLSID_CMSH264Decoder
 
 ### 2. Integrar sessão, configuração e autorização
 
-Criar `PhoneWebcam` como serviço singleton do agente, com implementação de captura Windows e retorno `unsupported` nos demais alvos. Modelar `disabled / unavailable / ready / starting / streaming / stopping / error`. Serializar transições, associar cada início a uma geração e descartar callbacks antigos. Start repetido do mesmo dono retorna a sessão atual. Stop repetido é sucesso. Um stop durante o início cancela o primeiro quadro pendente. Aplicar timeout proposto de 10 s para primeiro quadro e de 5 s sem vídeo. Limpar tudo em `finally`, inclusive após erro parcial.
+Criar `PhoneWebcam` como serviço singleton do agente, com implementação de captura Windows e resposta `state=unavailable`, `reason=unsupported-platform` nos demais alvos. Modelar `disabled / unavailable / ready / starting / streaming / stopping / error`. Serializar transições, associar cada início a uma geração e descartar callbacks antigos. Start repetido do mesmo dono retorna a sessão atual. Stop repetido é sucesso. Um stop durante o início cancela o primeiro quadro pendente. Aplicar timeout proposto de 10 s para primeiro quadro e de 5 s sem vídeo. Limpar tudo em `finally`, inclusive após erro parcial.
 
 Em `Config.cs` e nos três `config.default*.json`, propor `phoneWebcam: { enabled: false, facing: "back", width: 1280, height: 720, fps: 30 }`. Normalizar configurações legadas e aceitar somente presets válidos. Configuração e preparação pertencem a `settings.html` e à superfície administrativa local. Excluir detalhes privados de `ToPublic()`. Registrar o serviço e rotas em `Program.cs`.
 
@@ -63,11 +80,36 @@ Adicionar entrada em `agent/PhoneBox.Agent/widgets.json`, renderer em `android/a
 |---|---|
 | Agente | Testes em `agent/PhoneBox.Agent.Tests` para framing, tamanhos inválidos, stop concorrente, sessão antiga, timeout, política por aparelho e liberação do forward em cada falha. Usar streams sintéticos e transportes falsos. |
 | Painel | Playwright em `tools/ui-tests` cobre dois cliques rápidos, ausência de bridge, acesso negado, erro de captura, desmontagem e restauração do estado real após remontar. |
-| Compatibilidade | Compilar ambos os TFMs do agente no Windows. Rodar `dotnet test agent/PhoneBox.Agent.Tests`, `python tools/check-release.py` e a suíte Playwright conforme [DEVELOPMENT](DEVELOPMENT.md). Se mudar o APK, executar também `.\gradlew.bat lintDebug assembleDebug` dentro de `android`. |
+| Compatibilidade | Compilar ambos os TFMs do agente no Windows. Rodar `dotnet test agent/PhoneBox.Agent.Tests`, `python tools/check-release.py` e a suíte Playwright conforme [DEVELOPMENT](../docs/DEVELOPMENT.md). Se mudar o APK, executar também `.\gradlew.bat lintDebug assembleDebug` dentro de `android`. |
 | Aceite físico | Rodar 10 min a 720p30, medir fps apresentado e atraso filmando cronômetro e retorno lado a lado. Metas propostas de pelo menos 24 fps e mediana até 400 ms. Registrar resultado real, uso de CPU e se houve crescimento contínuo de memória. |
 | Recuperação | Testar câmera ocupada e lente ausente, desconectar e reconectar, encerrar OBS, fechar a janela, revogar o controle e executar 10 ciclos iniciar/parar com o microfone ativo. Após stop, câmera disponível para outro app, nenhum forward órfão e nenhuma imagem residual no destinatário. |
 
 Entregar os incrementos na ordem acima. No relatório de cada incremento listar arquivos alterados, testes executados e evidência de aceite. Mock e teste de parser validam o contrato, mas a compatibilidade com aplicativos de reunião exige teste real.
+
+### 5. Compilar, instalar e repetir o aceite
+
+Usar .NET SDK 10, JDK 17, Android SDK Platform 35, Python 3 e Node 22. Executar em PowerShell a partir da raiz Git, conferindo a saída de cada comando. O widget JS é empacotado no APK mesmo quando toda a captura é implementada em C#.
+
+```powershell
+dotnet build agent/PhoneBox.Agent -f net10.0
+dotnet build agent/PhoneBox.Agent -f net10.0-windows10.0.19041.0
+dotnet test agent/PhoneBox.Agent.Tests
+python tools/check-release.py
+Push-Location android
+.\gradlew.bat lintDebug assembleDebug
+Pop-Location
+Push-Location tools/ui-tests
+npm ci
+npx playwright install chromium
+npx playwright test
+Pop-Location
+```
+
+1. Para a demonstração sem hardware, executar `python tools/demo-server.py` e abrir o editor em `http://127.0.0.1:8790/settings/` e o painel em `http://127.0.0.1:8790/panel/`. Adicionar o widget pelo catálogo, salvar e conferir as transições simuladas.
+2. Para o teste físico, usar um aparelho de teste com APK de assinatura compatível. Instalar o APK compilado com `adb -s SERIAL install -r android/app/build/outputs/apk/debug/app-debug.apk`. Em caso de conflito de assinatura, usar um aparelho ou build compatível para preservar os dados. Executar uma única instância do agente com `dotnet run --project agent/PhoneBox.Agent -f net10.0-windows10.0.19041.0`. Confirmar a conexão USB do painel antes do setup.
+3. Fazer o fluxo descrito em **Fluxo de uso e de vídeo**. Testar com um segundo participante ou cliente que receba a chamada. Observar imagem em movimento, orientação e interrupção no destinatário. Para medir atraso de captura local, comparar relógio e preview local no mesmo registro; anotar separadamente o atraso da chamada, que inclui a rede.
+4. Para desligar o recurso, parar a webcam e desativá-la em Settings. Confirmar que a câmera pode ser reaberta no telefone, que o restante do painel e o microfone continuam funcionando e que reiniciar o agente deixa a captura desligada.
+5. No fechamento neste chat, informar commit testado, versão do Windows e do OBS, modelo/API do telefone, aplicativo receptor, preset, resultado dos testes e limitações observadas. O aceite físico permanece em aberto até haver imagem recebida e parada confirmada. Para produzir artefatos de distribuição depois do aceite, seguir o fluxo `.\scripts\build.ps1` da raiz e conferir os pacotes em `dist/`.
 
 ## Trilha para aparelhos Android 5–11
 
