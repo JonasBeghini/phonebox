@@ -660,10 +660,12 @@ app.MapGet("/api/guba", async (ConfigStore cfg, string? code, int? count) =>
 // Phone mic status for the settings page and scripts (local port only: not a phone path, see Lan.AllowedOverLan).
 app.MapGet("/api/phone-webcam", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
     webcam.Request(request, widget ?? "", "status"));
-app.MapPost("/api/phone-webcam/start", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
-    webcam.Request(request, widget ?? "", "start"));
+app.MapPost("/api/phone-webcam/start", (HttpRequest request, string? widget, string? facing, PhoneWebcam webcam) =>
+    webcam.Request(request, widget ?? "", "start", facing));
 app.MapPost("/api/phone-webcam/stop", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
     webcam.Request(request, widget ?? "", "stop"));
+app.MapPost("/api/phone-webcam/flip", (HttpRequest request, string? widget, PhoneWebcam webcam) =>
+    webcam.Request(request, widget ?? "", "flip"));
 app.MapPost("/api/phone-webcam/setup", async (HttpRequest request, PhoneWebcam webcam, CancellationToken ct) =>
     request.HttpContext.Connection.LocalPort != Port ? Results.StatusCode(403) : Results.Json(await webcam.Setup(ct)));
 

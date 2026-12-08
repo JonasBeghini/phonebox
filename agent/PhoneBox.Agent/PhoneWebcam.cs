@@ -37,18 +37,21 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
     internal PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMic mic, ILogger<PhoneWebcam> log,
         Func<Action, CancellationToken, Task> capture) : this(config, usb, mic, log) => _capture = capture;
 
-    private sealed class Session(string serial, string authorization, string deviceId, string widget)
+    private sealed class Session(string serial, string authorization, string deviceId, string widget, string facing)
     {
         public string Serial { get; } = serial;
         public string Authorization { get; } = authorization;
         public string DeviceId { get; } = deviceId;
         public string Widget { get; } = widget;
+        public string Facing { get; } = facing;
+        public string? NextFacing { get; set; }
         public CancellationTokenSource Cancel { get; } = new();
         public Task Work { get; set; } = Task.CompletedTask;
         public bool Streaming { get; set; }
     }
 
-    public sealed record Status(string State, bool CanStart, bool CanStop, string? Reason = null, string? Transport = null);
+    public sealed record Status(string State, bool CanStart, bool CanStop, string? Reason = null, string? Transport = null,
+        string? Facing = null, bool CanFlip = false);
     private sealed class Unavailable(string reason) : IOException(reason);
 
     internal static string? PanelSerial(AgentConfig cfg, IEnumerable<string> serials)
@@ -76,17 +79,20 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
         if (serial is null) return new("unavailable", false, false, "usb-required");
         if (_active is { } active)
             return active.Serial != serial ? new("unavailable", false, false, "occupied")
-                : active.Cancel.IsCancellationRequested ? new("stopping", false, false)
-                : new(active.Streaming ? "streaming" : "starting", false, true);
+                : active.Cancel.IsCancellationRequested ? new("stopping", false, false, Facing: active.Facing)
+                : new(active.Streaming ? "streaming" : "starting", false, true, Facing: active.Facing,
+                    CanFlip: active.Streaming && active.DeviceId == device && active.Widget == widget && Allowed(cfg, active));
         if (!cfg.PhoneWebcam.Enabled) return new("disabled", false, false, "disabled");
-        if (!CaptureAllowed(cfg, serial) || PanelWidgets.Find(cfg, device, widget, "phone-webcam")?.Bool("control") != true)
+        var source = PanelWidgets.Find(cfg, device, widget, "phone-webcam");
+        if (!CaptureAllowed(cfg, serial) || source?.Bool("control") != true)
             return new("unavailable", false, false, "control-required");
+        var facing = cfg.PhoneWebcam.ForWidget(source.Str("facing")).Facing;
         return _failure is { } failure && failure.Serial == serial
-            ? new("error", true, false, failure.Reason)
-            : new("ready", true, false, Transport: AgentConfig.IsNetworkSerial(serial) ? "wifi" : "usb");
+            ? new("error", true, false, failure.Reason, Facing: facing)
+            : new("ready", true, false, Transport: AgentConfig.IsNetworkSerial(serial) ? "wifi" : "usb", Facing: facing);
     }
 
-    internal async Task<IResult> Request(HttpRequest request, string widget, string action)
+    internal async Task<IResult> Request(HttpRequest request, string widget, string action, string? facing = null)
     {
         request.HttpContext.Response.Headers.CacheControl = "no-store";
         var cfg = config.Get();
@@ -102,7 +108,15 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
         {
             var state = Snapshot(serial, device, widget);
             if (action == "status") return Results.Json(state);
-            if (action == "stop")
+            if (action == "flip")
+            {
+                if (!state.CanFlip || _active is not { } active || active.Authorization != authorization)
+                    return Results.Json(state, statusCode: 409);
+                active.NextFacing = active.Facing == "front" ? "back" : "front";
+                active.Cancel.Cancel();
+                stop = active.Work;
+            }
+            else if (action == "stop")
             {
                 if (_active is { } active && active.Serial != serial) return Results.Json(state, statusCode: 403);
                 stop = CancelActive();
@@ -112,10 +126,8 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
                 if (_active is { } active && active.Serial == serial && state.CanStop) return Results.Json(state);
                 if (!state.CanStart)
                     return Results.Json(state, statusCode: state.Reason is "control-required" or "disabled" ? 403 : 409);
-                var session = new Session(serial, authorization, device, widget);
-                _failure = null;
-                _active = session;
-                session.Work = Task.Run(() => Capture(session));
+                if (facing is not (null or "front" or "back")) return Results.BadRequest();
+                StartCapture(new(serial, authorization, device, widget, facing ?? state.Facing!));
                 return Results.Json(Snapshot(serial, device, widget), statusCode: 202);
             }
         }
@@ -123,10 +135,19 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
         lock (_gate) return Results.Json(Snapshot(serial, device, widget));
     }
 
+    private void StartCapture(Session session)
+    {
+        _failure = null;
+        _active = session;
+        session.Work = Task.Run(() => Capture(session));
+    }
+
     private Task CancelActive()
     {
-        _active?.Cancel.Cancel();
-        return _active?.Work ?? Task.CompletedTask;
+        if (_active is not { } active) return Task.CompletedTask;
+        active.NextFacing = null;
+        active.Cancel.Cancel();
+        return active.Work;
     }
 
     public async Task<bool> StopCapture()
@@ -177,7 +198,7 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
                 var widget = PanelWidgets.Find(cfg, session.DeviceId, session.Widget, "phone-webcam");
                 if (!CaptureAllowed(cfg, session.Serial) || widget?.Bool("control") != true)
                     throw new Unavailable("control-required");
-                var preset = cfg.PhoneWebcam.ForWidget(widget.Str("facing"));
+                var preset = cfg.PhoneWebcam.ForWidget(session.Facing);
                 var adb = AdbReverse.FindAdb(cfg.AdbPath) ?? throw new Unavailable("adb-required");
                 var transport = (await ReadAdbTransports(adb, cfg, token)).GetValueOrDefault(session.Serial)
                     ?? throw new Unavailable(cfg.PhoneWebcam.AllowWifi ? "adb-link-required" : "usb-required");
@@ -200,6 +221,12 @@ public sealed partial class PhoneWebcam(ConfigStore config, UsbLink usb, PhoneMi
                 _failure = session.Cancel.IsCancellationRequested || failure is null ? null : (session.Serial, failure);
                 _active = null;
                 session.Cancel.Dispose();
+                if (session.NextFacing is { } next)
+                {
+                    var cfg = config.Get();
+                    if (Allowed(cfg, session) && AuthenticatedSerial(cfg, session.Authorization) == session.Serial)
+                        StartCapture(new(session.Serial, session.Authorization, session.DeviceId, session.Widget, next));
+                }
             }
         }
     }

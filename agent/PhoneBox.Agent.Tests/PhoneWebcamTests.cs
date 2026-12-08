@@ -102,7 +102,7 @@ public class PhoneWebcamTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task StartIsIdempotentAndOnlyTheOwnerCanStopDuringStartup(bool wireless)
+    public async Task WebcamControlsSerializeCaptureAndRequireTheOwner(bool wireless)
     {
         const string key = "k3Y_0123456789abcdefghijklmnopqrstuvwxyzABCD";
         const string other = "Zz9_0123456789abcdefghijklmnopqrstuvwxyzABCD";
@@ -127,24 +127,27 @@ public class PhoneWebcamTests
             usb.SetKey("SECOND", other);
             if (wireless) usb.SetKey(wifiSerial, key);
             using var mic = new PhoneMic(cfg, null!, NullLogger<PhoneMic>.Instance);
-            using var webcam = new PhoneWebcam(cfg, usb, mic, NullLogger<PhoneWebcam>.Instance, async (_, token) =>
+            using var webcam = new PhoneWebcam(cfg, usb, mic, NullLogger<PhoneWebcam>.Instance, async (present, token) =>
             {
+                present();
                 try { await Task.Delay(Timeout.InfiniteTimeSpan, token); }
                 finally
                 {
-                    cleanup.SetResult();
+                    cleanup.TrySetResult();
                     await release.Task;
                 }
             });
 
-            async Task<int> Request(string keyForPhone, string action, int port = 45701)
+            async Task<IResult> Send(string keyForPhone, string action, int port = 45701, string widget = "home/camera", string? facing = null)
             {
                 var ctx = new DefaultHttpContext();
                 ctx.Connection.LocalPort = port;
                 ctx.Request.Headers.Authorization = "Bearer " + keyForPhone;
-                var result = await webcam.Request(ctx.Request, "home/camera", action);
-                return ((IStatusCodeHttpResult)result).StatusCode ?? 200;
+                return await webcam.Request(ctx.Request, widget, action, facing);
             }
+            static int Code(IResult result) => ((IStatusCodeHttpResult)result).StatusCode ?? 200;
+            static PhoneWebcam.Status Status(IResult result) => Assert.IsType<PhoneWebcam.Status>(((IValueHttpResult)result).Value);
+            async Task<int> Request(string phone, string action, int port = 45701) => Code(await Send(phone, action, port));
 
             Assert.Equal(403, await Request(key, "start", 8765));
             Assert.Equal(202, await Request(key, "start"));
@@ -158,6 +161,18 @@ public class PhoneWebcamTests
             release.SetResult();
             Assert.Equal(200, await stop);
             Assert.Equal(200, await Request(key, "stop"));
+
+            try
+            {
+                Assert.Equal(400, Code(await Send(key, "start", facing: "unknown")));
+                Assert.Equal("front", Status(await Send(key, "start", facing: "front")).Facing);
+                using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                while (!Status(await Send(key, "status")).CanFlip) await Task.Delay(10, deadline.Token);
+                Assert.Equal(409, Code(await Send(key, "flip", widget: "home/other")));
+                Assert.Equal(wireless ? 403 : 409, await Request(other, "flip"));
+                Assert.Equal("back", Status(await Send(key, "flip")).Facing);
+            }
+            finally { await webcam.StopCapture(); }
         }
         finally { release.TrySetResult(); File.Delete(path); }
     }
@@ -209,6 +224,8 @@ public class PhoneWebcamTests
     [InlineData("GET", "/api/phone-webcam", true)]
     [InlineData("POST", "/api/phone-webcam/start", true)]
     [InlineData("POST", "/api/phone-webcam/stop", true)]
+    [InlineData("POST", "/api/phone-webcam/flip", true)]
+    [InlineData("GET", "/api/phone-webcam/flip", false)]
     [InlineData("POST", "/api/phone-webcam/setup", false)]
     [InlineData("GET", "/api/phone-webcam/start", false)]
     public void OnlyPanelMethodsAreAvailableOverTheUsbTunnel(string method, string path, bool usb)

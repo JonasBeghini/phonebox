@@ -744,10 +744,20 @@
   }
 
   async function handle(method, path, q, body, headers) {
-    if (path === '/api/phone-webcam' || path === '/api/phone-webcam/start' || path === '/api/phone-webcam/stop') {
-      if (method === 'POST') sessionStorage.setItem('pb-demo-phone-webcam', path.endsWith('/start') ? 'on' : 'off');
-      const webcamActive = sessionStorage.getItem('pb-demo-phone-webcam') === 'on';
-      return json({ state: webcamActive ? 'streaming' : 'ready', canStart: !webcamActive, canStop: webcamActive, reason: null });
+    if (['/api/phone-webcam', '/api/phone-webcam/start', '/api/phone-webcam/stop', '/api/phone-webcam/flip'].includes(path)) {
+      const [pageId, widgetId] = (q.get('widget') || '').split('/');
+      const widget = (await config()).pages?.find(page => page.id === pageId)?.widgets?.find(w => w.id === widgetId);
+      const defaultFacing = widget?.options?.facing === 'front' ? 'front' : 'back';
+      let facing = sessionStorage.getItem('pb-demo-phone-webcam');
+      if (method === 'POST') {
+        if (path.endsWith('/start') && !facing) facing = q.get('facing') || defaultFacing;
+        if (path.endsWith('/stop')) facing = null;
+        if (path.endsWith('/flip') && facing) facing = facing === 'front' ? 'back' : 'front';
+        if (facing) sessionStorage.setItem('pb-demo-phone-webcam', facing);
+        else sessionStorage.removeItem('pb-demo-phone-webcam');
+      }
+      return json({ state: facing ? 'streaming' : 'ready', canStart: !facing, canStop: !!facing,
+        canFlip: !!facing && widget?.options?.control === true, facing: facing || defaultFacing });
     }
     if (path === '/api/controls/obs') return json(deckObsState());
     if (path.startsWith('/api/controls/obs/') && method === 'POST') {

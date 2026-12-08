@@ -104,3 +104,25 @@ input.deck-mic-big-slider::-moz-range-track{width:8px}input.deck-mic-big-slider:
 }
 /* Spotify library (#1283) */
 .spl-tabs{display:flex;gap:6px;margin-bottom:6px;flex:none}.spl-tabs .deck-button{flex:1;min-height:34px;padding:5px 8px}.spl-back{gap:6px}.spl-arrow{font-size:22px;line-height:1;width:16px;flex:none}.control-deck .deck-button.spl-more{min-height:38px;flex:none}
+.control-deck.webcam-deck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+}
+.webcam-deck > .deck-button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  container-type: size;
+}
+.webcam-deck > .deck-button .ico { width: min(58cqmin, 32px); height: auto; }
+.webcam-power[data-active="true"] [data-icon="video-off"],
+.webcam-power[data-active="false"] [data-icon="video"] { display: none; }
+.webcam-power[data-streaming="true"] {
+  color: var(--accent, #60a5fa);
+  border-color: currentColor;
+}

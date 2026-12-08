@@ -42,6 +42,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Masaüstü varsayılanı"
     },
     "panel": {
+      "Switch camera": "Kamerayı değiştir",
       "Phone webcam": "Telefon web kamerası",
       "Start webcam": "Web kamerasını başlat",
       "Stop webcam": "Web kamerasını durdur",
@@ -69,6 +70,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Desktop-Standard"
     },
     "panel": {
+      "Switch camera": "Kamera wechseln",
       "Phone webcam": "Handy-Webcam",
       "Start webcam": "Webcam starten",
       "Stop webcam": "Webcam stoppen",
@@ -96,6 +98,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Réglage du PC"
     },
     "panel": {
+      "Switch camera": "Changer de caméra",
       "Phone webcam": "Webcam du téléphone",
       "Start webcam": "Démarrer la webcam",
       "Stop webcam": "Arrêter la webcam",
@@ -123,6 +126,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Ajuste del PC"
     },
     "panel": {
+      "Switch camera": "Cambiar de cámara",
       "Phone webcam": "Cámara web del teléfono",
       "Start webcam": "Iniciar cámara web",
       "Stop webcam": "Detener cámara web",
@@ -150,6 +154,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Impostazione del PC"
     },
     "panel": {
+      "Switch camera": "Cambia fotocamera",
       "Phone webcam": "Webcam del telefono",
       "Start webcam": "Avvia webcam",
       "Stop webcam": "Ferma webcam",
@@ -177,6 +182,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Predefinição do computador"
     },
     "panel": {
+      "Switch camera": "Trocar de câmara",
       "Phone webcam": "Webcam do telemóvel",
       "Start webcam": "Iniciar webcam",
       "Stop webcam": "Parar webcam",
@@ -204,6 +210,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Padrão do computador"
     },
     "panel": {
+      "Switch camera": "Virar câmera",
       "Phone webcam": "Webcam do telefone",
       "Start webcam": "Iniciar webcam",
       "Stop webcam": "Parar webcam",
@@ -231,6 +238,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Computerstandaard"
     },
     "panel": {
+      "Switch camera": "Camera wisselen",
       "Phone webcam": "Telefoonwebcam",
       "Start webcam": "Webcam starten",
       "Stop webcam": "Webcam stoppen",
@@ -258,6 +266,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Domyślna komputera"
     },
     "panel": {
+      "Switch camera": "Przełącz kamerę",
       "Phone webcam": "Kamera telefonu",
       "Start webcam": "Uruchom kamerę",
       "Stop webcam": "Zatrzymaj kamerę",
@@ -285,6 +294,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Как на компьютере"
     },
     "panel": {
+      "Switch camera": "Переключить камеру",
       "Phone webcam": "Камера телефона",
       "Start webcam": "Включить камеру",
       "Stop webcam": "Остановить камеру",
@@ -312,6 +322,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Προεπιλογή υπολογιστή"
     },
     "panel": {
+      "Switch camera": "Εναλλαγή κάμερας",
       "Phone webcam": "Κάμερα τηλεφώνου",
       "Start webcam": "Ενεργοποίηση κάμερας",
       "Stop webcam": "Διακοπή κάμερας",
@@ -339,6 +350,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Mặc định của máy tính"
     },
     "panel": {
+      "Switch camera": "Đổi camera",
       "Phone webcam": "Webcam điện thoại",
       "Start webcam": "Bật webcam",
       "Stop webcam": "Tắt webcam",
@@ -366,6 +378,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Implicită pe calculator"
     },
     "panel": {
+      "Switch camera": "Schimbă camera",
       "Phone webcam": "Camera web a telefonului",
       "Start webcam": "Pornește camera web",
       "Stop webcam": "Oprește camera web",
@@ -393,6 +406,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "电脑默认"
     },
     "panel": {
+      "Switch camera": "切换摄像头",
       "Phone webcam": "手机摄像头",
       "Start webcam": "启动摄像头",
       "Stop webcam": "停止摄像头",
@@ -420,6 +434,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "PC の既定値"
     },
     "panel": {
+      "Switch camera": "カメラを切り替える",
       "Phone webcam": "スマートフォンのウェブカメラ",
       "Start webcam": "ウェブカメラを開始",
       "Stop webcam": "ウェブカメラを停止",
@@ -447,6 +462,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "컴퓨터 기본값"
     },
     "panel": {
+      "Switch camera": "카메라 전환",
       "Phone webcam": "휴대폰 웹캠",
       "Start webcam": "웹캠 시작",
       "Stop webcam": "웹캠 중지",
@@ -474,6 +490,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Bawaan komputer"
     },
     "panel": {
+      "Switch camera": "Ganti kamera",
       "Phone webcam": "Kamera web ponsel",
       "Start webcam": "Mulai kamera web",
       "Stop webcam": "Hentikan kamera web",
@@ -501,6 +518,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "ค่าเริ่มต้นของคอมพิวเตอร์"
     },
     "panel": {
+      "Switch camera": "สลับกล้อง",
       "Phone webcam": "เว็บแคมจากโทรศัพท์",
       "Start webcam": "เปิดเว็บแคม",
       "Stop webcam": "ปิดเว็บแคม",
@@ -528,6 +546,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Як на комп’ютері"
     },
     "panel": {
+      "Switch camera": "Перемкнути камеру",
       "Phone webcam": "Камера телефона",
       "Start webcam": "Увімкнути камеру",
       "Stop webcam": "Зупинити камеру",
@@ -555,6 +574,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "कंप्यूटर की डिफ़ॉल्ट सेटिंग"
     },
     "panel": {
+      "Switch camera": "कैमरा बदलें",
       "Phone webcam": "फ़ोन वेबकैम",
       "Start webcam": "वेबकैम शुरू करें",
       "Stop webcam": "वेबकैम बंद करें",
@@ -582,6 +602,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "Výchozí nastavení počítače"
     },
     "panel": {
+      "Switch camera": "Přepnout kameru",
       "Phone webcam": "Webkamera telefonu",
       "Start webcam": "Spustit webkameru",
       "Stop webcam": "Zastavit webkameru",
@@ -609,6 +630,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "الإعداد الافتراضي للكمبيوتر"
     },
     "panel": {
+      "Switch camera": "تبديل الكاميرا",
       "Phone webcam": "كاميرا ويب الهاتف",
       "Start webcam": "تشغيل كاميرا الويب",
       "Stop webcam": "إيقاف كاميرا الويب",
@@ -636,6 +658,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "Desktop default": "電腦預設"
     },
     "panel": {
+      "Switch camera": "切換攝影機",
       "Phone webcam": "手機網路攝影機",
       "Start webcam": "啟動網路攝影機",
       "Stop webcam": "停止網路攝影機",
